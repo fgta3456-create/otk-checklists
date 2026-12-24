@@ -1,5 +1,5 @@
-const CACHE_NAME = "otk-checklists-v1";
-const ASSETS = ["./", "./index.html"];
+const CACHE_NAME = "otk-checklists-v2";
+const ASSETS = ["./", "./index.html", "./xlsx-export.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }));
 });
