@@ -1,6 +1,6 @@
-const CACHE_NAME = "otk-checklists-v5";
-const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./presets-b.js", "./presets-c.js"];
-const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./presets-b.js"></script><script src="./presets-c.js"></script>';
+const CACHE_NAME = "otk-checklists-v6";
+const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./presets-b.js", "./presets-c.js", "./patch-render.js", "./patch-bill.js"];
+const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./presets-b.js"></script><script src="./presets-c.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script>';
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }));
 });
@@ -18,7 +18,7 @@ self.addEventListener("fetch", function (e) {
         return hit || fetch("./index.html");
       }).then(function (resp) {
         return resp.clone().text().then(function (t) {
-          if (t.indexOf("presets-a.js") === -1 && t.lastIndexOf("</body>") !== -1) {
+          if (t.indexOf("patch-render.js") === -1 && t.lastIndexOf("</body>") !== -1) {
             var i = t.lastIndexOf("</body>");
             t = t.slice(0, i) + INJECT + t.slice(i);
           }
