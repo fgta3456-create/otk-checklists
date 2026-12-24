@@ -121,6 +121,32 @@ function resXf(res){
   if(/Годно|Годен/i.test(s)) return 6;
   return 12;
 }
+/* ---------- допуски (дубликат логики patch-render.js, не зависит от порядка подключения) ---------- */
+function parseTolX(tol){
+  var t = String(tol==null?"":tol).trim();
+  if(!t) return { op:"", x:null, pct:false };
+  var pct = /%/.test(t);
+  var m = t.match(/^([≤≥±])\s*(\d+(?:[.,]\d+)?)?/);
+  if(!m) return { op:"", x:null, pct:false };
+  return { op:(pct&&m[1]==="±"?"±":m[1]), x:(m[2]!=null?parseFloat(m[2].replace(",",".")):null), pct:pct };
+}
+function fmtNX(v){ return String(Math.abs(v)>=1000?Math.round(v):Math.round(v*100)/100); }
+function calcVerdictX(it){
+  var kd = (it.kd==null||it.kd==="")?null:+String(it.kd).replace(",",".");
+  var fact = (it.fact==null||it.fact==="")?null:+String(it.fact).replace(",",".");
+  if(fact==null) return null;
+  var t = parseTolX(it.tol);
+  var d = fact - (kd==null?0:kd);
+  if(t.op==="") return { ok:null, text:"Откл. "+fmtNX(d) };
+  var norm = (t.x!=null)?t.x:kd;
+  if(norm==null) return { ok:null, text:"Задайте норму" };
+  var ok;
+  if(t.op==="±") ok = Math.abs(d) <= t.x + 1e-9;
+  else if(t.op==="±%") ok = (kd?Math.abs(d/kd*100):(d?1e12:0)) <= t.x + 1e-9;
+  else if(t.op==="≤") ok = fact <= norm + 1e-9;
+  else ok = fact >= norm - 1e-9;
+  return { ok:ok, text:(ok?"в допуске":"вне допуска")+" · откл. "+fmtNX(d) };
+}
 /* ---------- сборка листа «Чек-лист» ---------- */
 function buildSheet1(list, photos){
   var m = list.meta||{}, items = list.items||[];
@@ -161,21 +187,38 @@ function buildSheet1(list, photos){
   rows.push(row([cell(1,3,'№'),cell(2,3,'Проверка'),cell(3,3,'Состояние'),cell(4,3,'Примечание'),cell(5,3,''),cell(6,3,'Фото')],22));
   merged.push('D'+(r+1)+':E'+(r+1));
   var firstItemRow = r+1;
+  var pi = 0;
   items.forEach(function(it, i){
+    if(it.section){ sect(it.name); return; }
+    pi++;
     var n = (it.photos||[]).length;
     var chk = it.name + (it.check ? '\n(' + it.check + ')' : '');
-    rows.push(row([cell(1,5,i+1,'n'),cell(2,4,chk),cell(3,stXf(it.status),it.status||''),cell(4,4,it.note),cell(5,4,''),cell(6,4,n?n+' → ниже':'')],Math.max(20, Math.min(60, Math.ceil(((it.check||it.name||'').length)/40)*14+14))));
+    rows.push(row([cell(1,5,pi,'n'),cell(2,4,chk),cell(3,stXf(it.status),it.status||''),cell(4,4,it.note),cell(5,4,''),cell(6,4,n?n+' → ниже':'')],Math.max(20, Math.min(60, Math.ceil(((it.check||it.name||'').length)/40)*14+14))));
     merged.push('D'+r+':E'+r);
   });
   if(!items.length) rows.push(row([cell(1,5,''),cell(2,4,''),cell(3,4,''),cell(4,5,''),cell(5,4,''),cell(6,4,'')],20));
+  /* раздел 2 — контроль размеров (измеримые пункты с допуском) */
+  var meas = items.filter(function(it){ return !it.section && it.tol !== undefined && it.tol !== null; });
+  if(meas.length){
+    sect('2. Контроль размеров (допуски)');
+    rows.push(row([cell(1,3,'№'),cell(2,3,'Параметр'),cell(3,3,'Норма (КД)'),cell(4,3,'Факт'),cell(5,3,'Откл.'),cell(6,3,'Вердикт')],20));
+    items.forEach(function(it, i){
+      if(it.section || it.tol === undefined || it.tol === null) return;
+      var d = (it.fact!=null && it.fact!=='' && it.kd!=null && it.kd!=='') ? +( (+it.fact) - (+String(it.kd).replace(',','.')) ) : null;
+      var v = calcVerdictX(it);
+      rows.push(row([cell(1,5,i+1,'n'),cell(2,4,it.name+(it.check?'\n('+it.check+')':'')),cell(3,4,(it.kd==null||it.kd==='')?'—':(String(it.tol||'')+' → '+it.kd)),cell(4,4,(it.fact==null||it.fact==='')?'':it.fact),cell(5,4,d==null?'':String(d).replace('.',',')),cell(6,v&&v.ok===true?6:(v&&v.ok===false?7:12),v&&v.text?v.text:'')],Math.max(18, Math.min(50, Math.ceil(((it.check||it.name||'').length)/40)*14+10))));
+    });
+  }
   /* фотоматериалы */
+  var secNo = meas.length ? 3 : 2;
   if(photos && photos.length){
-    sect('2. Фотоматериалы (съёмка на приёмке)');
+    sect(secNo+'. Фотоматериалы (съёмка на приёмке)');
     var grouped = {};
     photos.forEach(function(p){ (grouped[p.item] = grouped[p.item]||[]).push(p); });
     Object.keys(grouped).sort(function(a,b){ return a-b; }).forEach(function(k){
       var it = items[k];
-      rows.push(row([cell(1,1,'Пункт '+(+k+1)+': '+(it?it.name:'')+(it&&it.check?' ('+it.check+')':'')),cell(2,1),cell(3,1),cell(4,1),cell(5,1),cell(6,1)],16));
+      var pi2 = items.slice(0,+k).filter(function(x){ return !x.section; }).length + 1;
+      rows.push(row([cell(1,1,'Пункт '+pi2+': '+(it?it.name:'')+(it&&it.check?' ('+it.check+')':'')),cell(2,1),cell(3,1),cell(4,1),cell(5,1),cell(6,1)],16));
       merged.push('A'+r+':F'+r);
       grouped[k].forEach(function(p, j){
         var e = photoExt(p.bytes);
@@ -213,7 +256,7 @@ function buildSheet1(list, photos){
 /* ---------- лист «Данные» (плоская таблица для сводки/монитора) ---------- */
 function buildSheet2(list){
   var m = list.meta||{}, items = list.items||[];
-  var hdr = ["№ чек-листа","Дата","Проект","Узел","Поставщик","Основание","№","Проверка","Чек-точка","Состояние","Примечание","Фото (шт)","Итог"];
+  var hdr = ["№ чек-листа","Дата","Проект","Узел","Поставщик","Основание","№","Проверка","Чек-точка","Состояние","Примечание","Фото (шт)","Итог","Норма (КД)","Факт","Откл.","Допуск","Вердикт"];
   var rows = [];
   function c(i,s,v,t){
     var ref = colName(i)+ (rows.length+1);
@@ -224,7 +267,9 @@ function buildSheet2(list){
   var r1 = hdr.map(function(h,i){ return c(i+1,3,h); });
   rows.push('<row r="1" ht="20" customHeight="1">'+r1.join('')+'</row>');
   items.forEach(function(it,i){
-    var vals = [m.num||"", m.date||"", m.project||"", m.object||"", m.supplier||"", m.invoice||"", i+1, it.name||"", it.check||"", it.status||"", it.note||"", (it.photos||[]).length, list.result||""];
+    var d = (it.fact!=null && it.fact!=='' && it.kd!=null && it.kd!=='') ? +( (+it.fact) - (+String(it.kd).replace(',','.')) ) : "";
+    var v = calcVerdictX(it);
+    var vals = [m.num||"", m.date||"", m.project||"", m.object||"", m.supplier||"", m.invoice||"", i+1, it.name||"", it.check||"", it.status||"", it.note||"", (it.photos||[]).length, list.result||"", it.kd==null?"":it.kd, it.fact==null?"":it.fact, d===""?"":String(d).replace('.',','), it.tol||"", (v&&v.text)||""];
     var cs = vals.map(function(v,i){ return c(i+1, i===6?5:(i===9?stXf(v):0), v, i===6?"n":(i===11?"n":undefined)); });
     rows.push('<row r="'+(rows.length+1)+'">'+cs.join('')+'</row>');
   });
@@ -239,9 +284,12 @@ function buildSheet2(list){
     +'<col min="7" max="7" width="4.5" customWidth="1"/><col min="8" max="8" width="30" customWidth="1"/>'
     +'<col min="9" max="9" width="30" customWidth="1"/><col min="10" max="10" width="9" customWidth="1"/>'
     +'<col min="11" max="11" width="30" customWidth="1"/><col min="12" max="12" width="9" customWidth="1"/>'
-    +'<col min="13" max="13" width="16" customWidth="1"/></cols>'
+    +'<col min="13" max="13" width="16" customWidth="1"/>'
+    +'<col min="14" max="14" width="11" customWidth="1"/><col min="15" max="15" width="9" customWidth="1"/>'
+    +'<col min="16" max="16" width="9" customWidth="1"/><col min="17" max="17" width="10" customWidth="1"/>'
+    +'<col min="18" max="18" width="24" customWidth="1"/></cols>'
     +'<sheetData>'+rows.join('')+'</sheetData>'
-    +'<autoFilter ref="A1:M'+Math.max(2,rows.length)+'"/>'
+    +'<autoFilter ref="A1:R'+Math.max(2,rows.length)+'"/>'
     +'<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>'
     +'</worksheet>';
 }
@@ -337,7 +385,7 @@ function buildXlsxBytes(list, photos){
 }
 
 /* для тестов вне браузера */
-if (typeof globalThis !== "undefined") globalThis.OTK_XLSX = { build: buildXlsxBytes, zip: zipStore, jpegSize: jpegSize };
+if (typeof globalThis !== "undefined") globalThis.OTK_XLSX = { build: buildXlsxBytes, zip: zipStore, jpegSize: jpegSize, verdict: calcVerdictX };
 /* ---------- обвязка для браузера: перебивает exportReport из index.html ---------- */
 window.exportReport = function(){
   try { saveList(false); } catch(e) {}
