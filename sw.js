@@ -1,5 +1,6 @@
-const CACHE_NAME = "otk-checklists-v2";
-const ASSETS = ["./", "./index.html", "./xlsx-export.js"];
+const CACHE_NAME = "otk-checklists-v4";
+const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./presets-b.js", "./presets-c.js"];
+const INJECT = '<script src="./presets-a.js"></script><script src="./presets-b.js"></script><script src="./presets-c.js"></script>';
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }));
 });
@@ -9,6 +10,24 @@ self.addEventListener("activate", function (e) {
   }));
 });
 self.addEventListener("fetch", function (e) {
+  var url = new URL(e.request.url);
+  var isIndex = (e.request.mode === "navigate") || /(^|\/)index\.html?$/.test(url.pathname);
+  if (isIndex) {
+    e.respondWith(
+      caches.match("./index.html").then(function (hit) {
+        return hit || fetch("./index.html");
+      }).then(function (resp) {
+        return resp.clone().text().then(function (t) {
+          if (t.indexOf("presets-a.js") === -1 && t.lastIndexOf("</body>") !== -1) {
+            var i = t.lastIndexOf("</body>");
+            t = t.slice(0, i) + INJECT + t.slice(i);
+          }
+          return new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+        });
+      }).catch(function () { return caches.match("./"); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (hit) {
       return hit || fetch(e.request).then(function (resp) {
