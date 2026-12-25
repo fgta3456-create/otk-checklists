@@ -1,7 +1,8 @@
 /* patch-bill.js — v6: подгрузка счёта (PDF или текст) → позиции → автозаполнение шапки и перечня
    Подключается ПОСЛЕ patch-render.js. Тестируемая логика — parseBill/extractPositions.
    v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST).
-   v6.3: детект ВК для сохранённых чек-листов (CUR._vk + маркеры содержимого). */
+   v6.3: детект ВК для сохранённых чек-листов (CUR._vk + маркеры содержимого).
+   v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК. */
 (function(){
 "use strict";
 var BILLSRC = null;
@@ -120,6 +121,14 @@ window.OTK_BILL_SYNC = function(){
     || detectVkList(window.CUR);
   var el = document.getElementById("billCard");
   if(el) el.style.display = (isVK ? "" : "none");
+  /* v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК */
+  ["fSupplier", "fInvoice"].forEach(function(id){
+    var f = document.getElementById(id);
+    if(!f) return;
+    if(f.previousElementSibling && f.previousElementSibling.tagName === "LABEL")
+      f.previousElementSibling.style.display = (isVK ? "" : "none");
+    f.style.display = (isVK ? "" : "none");
+  });
 };
 window.OTK_BILL_SYNC();
 var fileEl = document.getElementById("billFile");
