@@ -10,7 +10,7 @@ css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;paddin
   + ".meas label input{width:100%;box-sizing:border-box;margin-top:2px;min-height:34px;}"
   + ".verdict{font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;text-align:center;flex:1 1 100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.35;}"
   + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}"
-  + ".measgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;align-items:start;}.measgrid label{font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}.measgrid input{width:100%;box-sizing:border-box;margin-top:2px;min-height:34px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
+  + ".measgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;align-items:start;}.measgrid label{font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}.measgrid input{width:100%;box-sizing:border-box;margin-top:2px;min-height:34px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}.pname{font-size:15px;font-weight:700;border:none;background:transparent;padding:0;box-shadow:none;color:#1B2A4A;}.pcheck{font-size:12px;color:#555;border:none;background:transparent;padding:0;box-shadow:none;}.statusrow button.pa.on{background:#FFE900;border-color:#FFE900;color:#222;}";
 document.head.appendChild(css);
 /* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
 (function(){
@@ -147,15 +147,16 @@ function renderItems(){
   var box = document.getElementById("itemsBox"); var html = "";
   CUR.items.forEach(function(it, i){
     if(it.section){ html += '<div class="secband">'+esc(it.name)+'</div>'; return; }
-    var cls = it.status=="ОК"?"ok":(it.status=="Не ок"?"ng":"na");
+    var cls = it.status=="ОК"?"ok":(it.status=="Не ок"?"ng":(it.status=="Годно после устранения"?"pa":"na"));
+    var isSize3 = CUR._preset && /Этап № 2 МК/.test(CUR._preset) && /^3\.\d/.test(String(it.name||""));
     html += '<div class="item">'
       + '<div class="head"><div class="idx">'+(i+1)+'</div>'
       + '<div style="flex:1">'
-      + '<input type="text" placeholder="Наименование / узел" value="'+esc(it.name)+'" oninput="setIt('+i+',\'name\',this.value)">'
-      + '<input type="text" placeholder="Чек-точка (что проверяем)" value="'+esc(it.check)+'" oninput="setIt('+i+',\'check\',this.value)" style="margin-top:6px;">';
+      + '<input type="text" '+(isSize3?'class="pname" ':'')+'placeholder="Наименование / узел" value="'+esc(it.name)+'" oninput="setIt('+i+',\'name\',this.value)">'
+      + '<input type="text" '+(isSize3?'class="pcheck"':'')+' placeholder="Чек-точка (что проверяем)" value="'+esc(it.check)+'" oninput="setIt('+i+',\'check\',this.value)" style="margin-top:6px;">';
     if(it.tol !== undefined){
       var isE2p = CUR._preset && /Этап № 2 МК/.test(CUR._preset);
-      var isSize = isE2p && /^3\.\d/.test(String(it.name||""));
+      var isSize = isSize3;
       if(isSize){
         var isB = String(it.tol)==="B";
         var hint = isB ? ("Допуск — класс B ИСО 13920-2017: "+(isNum(it.kd)?("±"+tblB(it.kd)+" мм"):"авто от номинала"))
@@ -165,7 +166,7 @@ function renderItems(){
           + '<label>Факт (мм)<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>';
         if(!isB) html += '<label>Нижний допуск (мм)<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
           + '<label>Верхний допуск (мм)<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
-        html += '</div><div class="meashint">'+hint+'</div><div id="meas'+i+'">'+sizeVerdictHTML(it)+'</div></div>';
+        html += '</div><div class="meashint">'+hint+'</div></div>';
       } else {
         var lblN = (isE2p && String(it.tol)==="B") ? "Номинал (мм)"
                  : (isE2p && String(it.tol)==="≤") ? "Допуск (мм)"
@@ -180,8 +181,8 @@ function renderItems(){
       + '<div class="statusrow">'
       + '<button class="ok'+(cls=="ok"?" on":"")+'" onclick="setStatus('+i+',\'ОК\')">ОК</button>'
       + '<button class="ng'+(cls=="ng"?" on":"")+'" onclick="setStatus('+i+',\'Не ок\')">Не ок</button>'
-      + '<button class="na'+(cls=="na"?" on":"")+'" onclick="setStatus('+i+',\'н/д\')">н/д</button>'
-      + '</div><div class="photos" id="phs'+i+'"></div>'
+      + '<button class="pa'+(cls=="pa"?" on":"")+'" onclick="setStatus('+i+',\'Годно после устранения\')">Годно после устранения</button>'
+      + '</div>' + (isSize3 ? '<div id="meas'+i+'">'+sizeVerdictHTML(it)+'</div>' : '') + '<div class="photos" id="phs'+i+'"></div>'
       + '<label class="addphoto" style="margin-top:8px;">&#128247; Фото<br>с приёмки'
       + '<input type="file" accept="image/*" capture="environment" class="hide" onchange="addPhoto('+i+',this)"></label>'
       + '</div></div></div>';
