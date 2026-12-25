@@ -1,4 +1,4 @@
-/* patch-render.js — v8: единственный пресет «Этап № 2 МК»; раздел 3 — окошки ввода (Номинал / Ниж. допуск / Верх. допуск / Факт)
+/* patch-render.js — v8 (v7.5: миграция старых списков — «>» → секции): единственный пресет «Этап № 2 МК»; раздел 3 — окошки ввода (Номинал / Ниж. допуск / Верх. допуск / Факт)
    с пересчётом отклонений по формулам юзерского шаблона (TH/TH2: выход за границы; «Допуск» при 0).
    Карты SECTIONS/TOLE прочих пресетов удалены вместе с пресетами (запрос юзера 25.12.2026). */
 (function(){
@@ -145,6 +145,15 @@ function newList(preset){
 }
 function renderItems(){
   var box = document.getElementById("itemsBox"); var html = "";
+  /* v7.5: миграция старых сохранённых списков (созданных до фикса секций):
+     мусорные пункты с названием «>» превращаются в полосы-разделы */
+  CUR.items = CUR.items.map(function(it){
+    if(it && !it.section && /^\s*>\s*/.test(String(it.name||""))){
+      var nm = String(it.check==null?"":it.check).replace(/^\s*>\s*/,"").trim() || "Раздел";
+      return {section:true, name:nm};
+    }
+    return it;
+  });
   CUR.items.forEach(function(it, i){
     if(it.section){ html += '<div class="secband">'+esc(it.name)+'</div>'; return; }
     var cls = it.status=="ОК"?"ok":(it.status=="Не ок"?"ng":(it.status=="Годно после устранения"?"pa":"na"));
