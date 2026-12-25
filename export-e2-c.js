@@ -5,6 +5,12 @@ function buildSheet1(list,photos){
   var m=list.meta||{}, items=list.items||[], g1=[],g2=[],g3=[];
   items.forEach(function(it){if(!it||it.section)return;var n=String(it.name||"");
     if(/^1\.\d/.test(n))g1.push(it);else if(/^2\.\d/.test(n))g2.push(it);else if(/^3\.\d/.test(n))g3.push(it);});
+  if(g1.length===0){ /* старые Э2-списки: зачистка 3.x, комплектация 4.x */
+    var o1=[],o2=[];
+    items.forEach(function(it){if(!it||it.section)return;var n=String(it.name||"");
+      if(/^3\.\d/.test(n))o1.push(it);else if(/^4\.\d/.test(n))o2.push(it);});
+    if(o1.length){g1=o1;g2=o2;g3=[];}
+  }
   var R=[];
   R.push(row(1,87.75,"QQQQQQQQQQ"));
   R.push(row(2,24,"hhhhhhhhhh",[[1,0,"ЧЕК-ЛИСТ ПРИЁМКИ МЕТАЛЛОКОНСТРУКЦИЙ (РАМ) — ЭТАП № 2: ЗАЧИСТКА И ПОЛНАЯ КОМПЛЕКТАЦИЯ  "+titleNum(m.num)]]));
@@ -27,10 +33,14 @@ function buildSheet1(list,photos){
   R.push(row(45,18,"jjjjjjjjjj",[[1,0,"3. Контроль размеров узла (по КД)"]]));
   R.push(row(46,25.5,"kkkkkkkkkk",[[1,0,"№"],[2,0,"Размер (обозначение по КД)"],[4,0,"Номинал, мм"],[5,0,"Ниж. допуск"],[6,0,"Верх. допуск"],[7,0,"Факт, мм"],[8,0,"Отклонение"],[9,0,"Результат"],[10,0,"Примечание"]]));
   g3.forEach(function(it,i){if(i>5)return;var r=47+i,isB=String(it.tol)==="B",vals=[[1,1,i+1],[2,0,cutPrefix(it.name)]];
-    if(isB){if(isNum(it.kd))vals.push([4,1,it.kd]);vals.push([5,2,e2F(TB,r)],[6,2,e2F(TT,r)]);}
-    else{if(isNum(it.kd))vals.push([6,1,it.kd]);vals.push([8,2,e2F(TH2,r)]);}
-    if(isNum(it.fact))vals.push([7,1,it.fact]);
-    if(isB)vals.push([8,2,e2F(TH,r)]);
+    if(isB){if(isNum(it.kd))vals.push([4,1,it.kd]);vals.push([5,2,e2F(TB,r)],[6,2,e2F(TT,r)]);
+      if(isNum(it.fact))vals.push([7,1,it.fact]);vals.push([8,2,e2F(TH,r)]);}
+    else{if(isNum(it.kd))vals.push([4,1,it.kd]);
+      if(isNum(it.ktol))vals.push([5,1,it.ktol]);
+      if(isNum(it.ktolh))vals.push([6,1,it.ktolh]);
+      if(!isNum(it.ktol)&&isNum(it.kd))vals.push([6,1,it.kd]);
+      if(isNum(it.fact))vals.push([7,1,it.fact]);
+      vals.push([8,2,e2F(isNum(it.kd)?TH:TH2,r)]);}
     vals.push([9,2,e2F(TI,r)],[10,0,String(it.note||"")]);
     R.push(row(r,16.5,"luuvwwvxyz",vals));});
   R.push(row(53,32.25,"sssssttttt",[[1,0,"Результат по разделу 3 (размеры):"],[5,0,st3Res(g3)]]));
@@ -179,7 +189,7 @@ function buildXlsx(list,photos){
 /* ---- перехват кнопки «Отчёт» ---- */
 function isE2List(){
   if(!window.CUR||!window.CUR.items)return false;
-  if(CUR._preset&&/Этап № 2 МК/.test(CUR._preset))return true;
+  if(CUR._preset&&/Этап № 2/.test(CUR._preset))return true;
   return CUR.items.some(function(it){return it.section&&/1\. Контроль зачистки/.test(it.name||"");})
     &&CUR.items.some(function(x){return /^3\.\d/.test(x.name||"")&&String(x.tol)==="B";});
 }
