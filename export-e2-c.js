@@ -1,4 +1,4 @@
-/* ---- Этап № 2 МК: экспорт по эталонной форме юзера (25.12, v6: оформление 1:1 из xlsx-эталона) ----
+/* ---- Этап № 2 МК: экспорт по эталонной форме юзера (25.12, v8: плашка на строке 20 = итог, категории для реестра из meta.cats) ----
    Лист 1 — по шаблону юзера (E2_TPL): Times New Roman, заливки, границы, переносы, merges, списки, УФ.
    Данные из чек-листа: объект/проект/проверяющий/дата, статусы, примечания, номиналы/факты,
    допуски класс E (3.5–3.6), несоответствия, результаты разделов, итог.
@@ -6,7 +6,7 @@
 function ENC(s){return new TextEncoder().encode(s);}
 var OTK=(typeof globalThis!=="undefined")?globalThis.OTK_XLSX:null;
 
-/* формулы юзерской формы (строки 47–52 листа 1) */
+/* формулы юзерской формы (строки 51–56 листа 1) */
 function e2TB(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",-(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,16))))))))))))';}
 function e2TT(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,16))))))))))))';}
 function e2TH(r){return 'IFERROR(IF(OR($G'+r+'="",$D'+r+'=""),"",MAX($G'+r+'-$D'+r+'-IF(ISNUMBER($F'+r+'),$F'+r+',0),0)+MIN($G'+r+'-$D'+r+'-IF(ISNUMBER($E'+r+'),$E'+r+',0),0)),"")';}
@@ -62,6 +62,8 @@ function buildSheet1(list,photos){
   g3.forEach(function(it){var v=calcSize(it);if(v&&!v.ok)addFlaw(it,v.text);});
   P["§FLAWS"]=flaws.map(function(t,i){return (i+1)+". "+t;}).join("\n");
   P["§CATS"]=Object.keys(catCount).map(function(c){return c+" — "+catCount[c];}).join("; ")||"—";
+  var CATN=["Геометрия","Сварка и зачистка","Комплектность","Документация","Маркировка","Повреждения","Прочее"],cats=(m.cats||{});
+  for(var ci2=0;ci2<7;ci2++)P["§CAT"+(ci2+1)]=cats[CATN[ci2]]||"—";
   P["§RES1"]=st1Res(g1);P["§RES2"]=st2Res(g2);P["§RES3"]=st3Res(g3);P["§ITOG"]=mapResult(list.result);
   function stx(v){ /* маркер или текст -> {n} | {t} | null */
     if(v==null)return null;
@@ -87,6 +89,7 @@ function buildSheet1(list,photos){
     for(var ci=0;ci<10;ci++){
       var s=parseInt(sm[ci],10);if(s<0)s=0;
       var ref=COLL[ci]+r,v=vm[ref];
+      if(r===20&&ci===4)v={f:"E72"};
       if(r>=51&&r<=56){
         if(ci===4&&r<=54)v={f:e2TB(r)};
         else if(ci===5&&r<=54)v={f:e2TT(r)};
@@ -97,7 +100,7 @@ function buildSheet1(list,photos){
     }
     R.push('<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cs.join("")+'</row>');
   });
-  var rowIdx=71,photosOut=[];
+  var rowIdx=78,photosOut=[];
   function rowAll(rr,ht,sv,v0){
     var cs=[];var arr=sv.split(",");
     for(var i=0;i<10;i++)cs.push(cxml(COLL[i]+rr,parseInt(arr[i],10),i===0?v0:null));
