@@ -1,5 +1,6 @@
-/* patch-render.js — v7: + пресет «Этап № 2 МК» (секции, класс B ИСО 13920, доп. подписи Номинал/Допуск, CUR._preset)
-   Подключается ПОСЛЕ пресетов. Переопределяет applyPreset/newList/renderItems, добавляет setMeasure. */
+/* patch-render.js — v8: единственный пресет «Этап № 2 МК»; раздел 3 — окошки ввода (Номинал / Ниж. допуск / Верх. допуск / Факт)
+   с пересчётом отклонений по формулам юзерского шаблона (TH/TH2: выход за границы; «Допуск» при 0).
+   Карты SECTIONS/TOLE прочих пресетов удалены вместе с пресетами (запрос юзера 25.12.2026). */
 (function(){
 "use strict";
 var css = document.createElement("style");
@@ -8,7 +9,8 @@ css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;paddin
   + ".meas label{flex:1;font-size:10px;color:#555;display:block;}"
   + ".meas label input{width:100%;margin-top:2px;}"
   + ".verdict{font-weight:700;font-size:12px;padding:8px 4px;border-radius:6px;text-align:center;flex:1.2;}"
-  + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}";
+  + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}"
+  + ".measgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;align-items:end;}.measgrid label{font-size:10px;color:#555;display:block;}.measgrid input{width:100%;margin-top:2px;}.meashint{font-size:10px;color:#777;margin-top:4px;}";
 document.head.appendChild(css);
 /* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
 (function(){
@@ -78,43 +80,28 @@ function verdictHTML(it){
   return '<div class="verdict '+(v.ok==null?"na":(v.ok?"ok":"bad"))+'">'+v.text+'</div>';
 }
 
-/* карты разделов и допусков по пресетам */
-var SEC_VK = [["2.","2. Сопроводительная документация"],["3.","3. Внешний осмотр и упаковка"],["4.","4. Количество и комплектность"],["5.","5. Идентификация и функциональный контроль"]];
-var SEC_E3 = [["I.3 ","I.3 Параметры шва (ГОСТ 14771-76)"],["II.2 ","II.2 Операции сборки ПВХ (СТО 0011, раздел 4)"],["II.3 ","II.3 Параметры сборки ПВХ (СТО 0011, раздел 3)"],["II.4 ","II.4 Дефекты клеевых соединений (СТО 0011, раздел 6)"],["IV.","IV. Монтаж по КД"],["V.","V. Геометрия узла (ИСО 13920-2017, класс B)"]];
-var TOLE_E3 = {"I.3.1 ":"≤","I.3.2 ":"≤","I.3.3 ":"≤","I.3.4 ":"≤","I.3.5 ":"≤","I.3.6 ":"≥","I.3.7 ":"≤","I.3.8 ":"≤","I.3.9 ":"≤","II.3.1 ":"≤1","II.3.2 ":"≤1","II.3.3 ":"≤1","II.3.4 ":"≤1","II.3.5 ":"≤5","II.3.6 ":"≤0","II.3.7 ":"","V.1 ":"","V.2 ":""};
-var TOLE_E4 = {"ГЕОМ.1 ":"","ГЕОМ.2 ":"","ГЕОМ.3 ":"","ГЕОМ.4 ":"","ГЕОМ.5 ":"","ГЕОМ.6 ":"","ГЕОМ.7 ":""};
-var TOLE_RO = {"5.1 ":"≤1","5.2 ":"≤1","5.3 ":"≤1","5.4 ":"≤1","5.5 ":"≤5","5.6 ":"≤0","5.7 ":"","6.1 ":"≥24","6.2 ":"±5%","6.7 ":"≤","6.10 ":"≥10","6.11 ":"≤0.05","6.12 ":"≥1","8.1 ":"","8.2 ":""};
-var TOLE_KN = {"4.1 ":"","4.2 ":"≤","4.3 ":"≤","4.4 ":"","4.5 ":"","4.6 ":"≤1","4.7 ":"±3","4.8 ":"≤","6.1 ":"","6.2 ":"","6.3 ":""};
-var TOLE_PVX = {"3.1 ":"≤1","3.2 ":"≤1","3.3 ":"≤1","3.4 ":"≤1","3.5 ":"≤5","3.6 ":"≤0","3.7 ":"","5. ":"≥24","7.1 ":"","7.2 ":""};
-var TOLE_SVTR = {"I.3.1 ":"≤","I.3.2 ":"≤","I.3.3 ":"≤","I.3.4 ":"≤","I.3.5 ":"≤","I.3.6 ":"≥","I.3.7 ":"≤","I.3.8 ":"≤","I.3.9 ":"≤","IV.1 ":"","IV.2 ":""};
-/* v7: Этап № 2 МК — зачистка (1.x), комплектация (2.x), размеры (3.x: класс B авто, 3.5/3.6 класс E — юзер вписывает допуск).
-   Секции уже в самом пресете (presets-d.js) — в SECTIONS не дублируем. */
-var TOLE_E2 = {"3.1 ":"B","3.2 ":"B","3.3 ":"B","3.4 ":"B","3.5 ":"≤","3.6 ":"≤"};
-var SECTIONS = {
-  "ВК — ЗРА (полный шаблон)": SEC_VK,
-  "ВК — Насосное оборудование (полный шаблон)": SEC_VK,
-  "ВК — Нержавеющий прокат (полный шаблон)": SEC_VK,
-  "ВК — ПВХ комплектующие (полный шаблон)": SEC_VK,
-  "Приёмка — Этап № 2 (зачистка и комплектация)": [["3.","3. Контроль зачистки (коды дефектов ИСО 6520-1)"],["4.","4. Контроль комплектации"]],
-  "Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": [],
-  "Приёмка — Этап № 3 (сварка + ПВХ + монтаж)": SEC_E3,
-  "Приёмка — Этап № 4 (готовое изделие)": [["ВИК.","ВИК. Сварные соединения (визуальный и измерительный контроль)"],["ГЕОМ.","ГЕОМ. Контроль геометрии"]],
-  "Приёмка — ОП-РО-01 (установка обратного осмоса)": [["2.","2. Сопроводительная документация"],["3.","3. Внешний осмотр и состояние"],["4.","4. Обвязка ПВХ (СТО 0011)"],["5.","5. Параметры клеевых соединений (СТО 0011)"],["5б.","5б. Дефекты клеевых швов (СТО 0011, раздел 6)"],["6.","6. Параметры установки и испытания"],["7.","7. Дефекты"],["8.","8. Контроль размеров"]],
-  "Приёмка — ОП-КН-01 (контейнер)": [["2.","2. Сопроводительная документация"],["3.","3. Внешний осмотр"],["4.","4. Контроль размеров и параметров"],["5.","5. Дефекты"],["6.","6. Контроль размеров по КД"]],
-  "Приёмка — ОП-ПВХ-01 (обвязка ПВХ)": [["2.","2. Состояние обвязки (СТО 0011)"],["3.","3. Параметры клеевых соединений (СТО 0011)"],["4.","4. Дефекты клеевых швов (СТО 0011, раздел 6)"],["7.","7. Контроль размеров по КД"]],
-  "Приёмка — ОП-СВ-ТР-01 (сварка трубопроводов)": [["I.3 ","I.3 Параметры шва (ГОСТ 14771-76)"],["I.4 ","I.4 Дефекты швов (ИСО 6520-1)"],["II.","II. Монтаж по КД"],["IV.","IV. Контроль размеров по КД"]]
-};
-var TOLE = {
-  "Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": TOLE_E2,
-  "Приёмка — Этап № 3 (сварка + ПВХ + монтаж)": TOLE_E3,
-  "Приёмка — Этап № 4 (готовое изделие)": TOLE_E4,
-  "Приёмка — ОП-РО-01 (установка обратного осмоса)": TOLE_RO,
-  "Приёмка — ОП-КН-01 (контейнер)": TOLE_KN,
-  "Приёмка — ОП-ПВХ-01 (обвязка ПВХ)": TOLE_PVX,
-  "Приёмка — ОП-СВ-ТР-01 (сварка трубопроводов)": TOLE_SVTR,
-  "ВК — Нержавеющий прокат (полный шаблон)": {"4.3 ":"±5%","5.3 ":"","5.4 ":"","5.5 ":""},
-  "ВК — ПВХ комплектующие (полный шаблон)": {"5.1 ":"","5.2 ":"","5.3 ":"","5.5 ":"","5.7 ":""}
-};
+/* v8: вердикт раздела 3 по формулам юзерского шаблона (TH/TH2/TI):
+   отклонение = выход за границы = MAX(факт-номинал-верх,0)+MIN(факт-номинал-ниж,0); «Допуск» при 0 */
+function sizeVerdictHTML(it){
+  var kd=(it.kd==null||it.kd==="")?null:+it.kd, fact=(it.fact==null||it.fact==="")?null:+it.fact;
+  var E=(it.ktol==null||it.ktol==="")?null:+it.ktol, F=(it.ktolh==null||it.ktolh==="")?null:+it.ktolh;
+  if(fact==null) return '<div class="verdict na">Введите факт</div>';
+  if(String(it.tol)==="B"){
+    if(kd==null) return '<div class="verdict na">Введите номинал</div>';
+    var t=tblB(kd), d=fact-kd, ok=Math.abs(d)<=t+1e-9;
+    return '<div class="verdict '+(ok?"ok":"bad")+'">'+(ok?"Допуск":"Не допуск")+" · откл. "+fmtN(d)+" (доп. ±"+t+")</div>";
+  }
+  if(F==null&&E==null) return '<div class="verdict na">Введите допуски</div>';
+  var base=(kd==null)?fact:fact-kd, dev=0;
+  if(F!=null)dev+=Math.max(base-F,0);
+  if(E!=null)dev+=Math.min(base-E,0);
+  var ok2=Math.abs(dev)<=1e-9;
+  return '<div class="verdict '+(ok2?"ok":"bad")+'">'+(ok2?"Допуск":"Не допуск")+" · откл. "+fmtN(dev)+"</div>";
+}
+/* карты — только Этап № 2 МК (остальные пресеты удалены по запросу юзера 25.12.2026) */
+var TOLE_E2 = {"3.1 ":"B","3.2 ":"B","3.3 ":"B","3.4 ":"B","3.5 ":"","3.6 ":""};
+var SECTIONS = {"Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": []};
+var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": TOLE_E2};
 
 function pushPreset(k){
   (PRESETS[k]||[]).forEach(function(p){
@@ -167,14 +154,27 @@ function renderItems(){
       + '<input type="text" placeholder="Наименование / узел" value="'+esc(it.name)+'" oninput="setIt('+i+',\'name\',this.value)">'
       + '<input type="text" placeholder="Чек-точка (что проверяем)" value="'+esc(it.check)+'" oninput="setIt('+i+',\'check\',this.value)" style="margin-top:6px;">';
     if(it.tol !== undefined){
-      var isE2 = CUR._preset && /Этап № 2 МК/.test(CUR._preset);
-      var lblN = (isE2 && String(it.tol)==="B") ? "Номинал (мм)"
-               : (isE2 && String(it.tol)==="≤") ? "Допуск (мм)"
-               : "Норма (КД)";
-      html += '<div class="meas">'
-        + '<label>'+lblN+'<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
-        + '<label>Факт<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>'
-        + '<div id="meas'+i+'">'+verdictHTML(it)+'</div></div>';
+      var isE2p = CUR._preset && /Этап № 2 МК/.test(CUR._preset);
+      var isSize = isE2p && /^3\.\d/.test(String(it.name||""));
+      if(isSize){
+        var isB = String(it.tol)==="B";
+        var hint = isB ? ("Допуск — класс B ИСО 13920-2017: "+(isNum(it.kd)?("±"+tblB(it.kd)+" мм"):"авто от номинала"))
+                       : "Класс E — допуски вписать по КД (нижний — отрицательный)";
+        html += '<div class="measgrid">'
+          + '<label>Номинал (мм)<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
+          + '<label>Факт (мм)<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>';
+        if(!isB) html += '<label>Ниж. допуск<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
+          + '<label>Верх. допуск<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
+        html += '</div><div class="meashint">'+hint+'</div><div id="meas'+i+'">'+sizeVerdictHTML(it)+'</div></div>';
+      } else {
+        var lblN = (isE2p && String(it.tol)==="B") ? "Номинал (мм)"
+                 : (isE2p && String(it.tol)==="≤") ? "Допуск (мм)"
+                 : "Норма (КД)";
+        html += '<div class="meas">'
+          + '<label>'+lblN+'<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
+          + '<label>Факт<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>'
+          + '<div id="meas'+i+'">'+verdictHTML(it)+'</div></div>';
+      }
     }
     html += '<textarea placeholder="Замечание (если есть)" oninput="setIt('+i+',\'note\',this.value)">'+esc(it.note)+'</textarea>'
       + '<div class="statusrow">'
@@ -190,9 +190,11 @@ function renderItems(){
   CUR.items.forEach(function(it, i){ renderPhotos(i); });
 }
 function setMeasure(i, field, v){
-  CUR.items[i][field] = (v===""||v==null)?null:parseFloat(v);
+  var s2 = String(v==null?"":v).replace(",", ".");
+  CUR.items[i][field] = (s2===""||!isFinite(parseFloat(s2)))?null:parseFloat(s2);
+  var it = CUR.items[i];
   var b = document.getElementById("meas"+i);
-  if(b) b.innerHTML = verdictHTML(CUR.items[i]);
+  if(b) b.innerHTML = (/^3\.\d/.test(String(it.name||"")) && CUR._preset && /Этап № 2 МК/.test(CUR._preset)) ? sizeVerdictHTML(it) : verdictHTML(it);
   scheduleSave();
 }
 window.OTK_VERDICT = { parseTol:parseTol, calcVerdict:calcVerdict, fmtN:fmtN };
