@@ -10,6 +10,14 @@ css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;paddin
   + ".verdict{font-weight:700;font-size:12px;padding:8px 4px;border-radius:6px;text-align:center;flex:1.2;}"
   + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}";
 document.head.appendChild(css);
+/* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
+(function(){
+  var fo = document.getElementById("fObject");
+  if(fo && fo.parentElement){
+    var lb = fo.parentElement.querySelector("label");
+    if(lb) lb.textContent = "Наименование";
+  }
+})();
 
 /* допуски: "±3" | "±5%" | "≤1" | "≤" (факт <= Норма) | "≥1" | "≥" | "" (только отклонение) */
 function parseTol(t){
