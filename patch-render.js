@@ -114,6 +114,7 @@ function pushPreset(k){
 }
 function setVkFlag(presetName){
   window.OTK_IS_VK_LIST = /^ВК\s—/.test(presetName || "");
+  if(window.CUR) window.CUR._vk = window.OTK_IS_VK_LIST;
   if(window.OTK_BILL_SYNC) window.OTK_BILL_SYNC();
 }
 function applyPreset(k){ pushPreset(k); setVkFlag(k); renderItems(); saveList(false); }
@@ -164,4 +165,15 @@ function setMeasure(i, field, v){
   scheduleSave();
 }
 window.OTK_VERDICT = { parseTol:parseTol, calcVerdict:calcVerdict, fmtN:fmtN };
+/* v6.3: синхронизировать карточку «Счёт» при каждом открытии/перерисовке шапки
+   (открытие сохранённого ВК-чек-листа не проходит через newList) */
+(function(){
+  var rf = window.renderForm;
+  if(rf){
+    window.renderForm = function(){
+      rf.apply(this, arguments);
+      if(window.OTK_BILL_SYNC) window.OTK_BILL_SYNC();
+    };
+  }
+})();
 })();
