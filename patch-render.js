@@ -104,7 +104,11 @@ function pushPreset(k){
   });
   CUR.items = out;
 }
-function applyPreset(k){ pushPreset(k); renderItems(); saveList(false); }
+function setVkFlag(presetName){
+  window.OTK_IS_VK_LIST = /^ВК\s—/.test(presetName || "");
+  if(window.OTK_BILL_SYNC) window.OTK_BILL_SYNC();
+}
+function applyPreset(k){ pushPreset(k); setVkFlag(k); renderItems(); saveList(false); }
 function newList(preset){
   var d = new Date();
   CUR = {
@@ -113,7 +117,7 @@ function newList(preset){
     meta: {num:"", date: d.toISOString().slice(0,10), project: PROJECTS[3], object:"", supplier:"", invoice:"", inspector:"А.Н. Щербаков — ВИК II, № 0068-0852"},
     items: [], result:"", note:""
   };
-  if(preset) pushPreset(preset);
+  if(preset){ pushPreset(preset); setVkFlag(preset); } else { setVkFlag(null); }
   renderForm(); showForm(true);
 }
 function renderItems(){
