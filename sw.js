@@ -1,25 +1,23 @@
-/* sw.js — офлайн-кэш приложения «Чек-листы ОТК» */
-const CACHE_NAME = "otk-checklists-v7.5";
+/* sw.js — офлайн-кэш приложения «Чек-листы ОТК»
+   v7.6: исправлен список ASSETS — только реально существующие файлы
+   (c2.js/c3.js/manifest.json/иконки не существуют → addAll падал → новый SW не устанавливался) */
+const CACHE_NAME = "otk-checklists-v7.6";
 const ASSETS = [
-  "./",
   "./index.html",
   "./presets-a.js",
   "./patch-render.js",
   "./patch-bill.js",
   "./export-e2.js",
   "./export-e2-b.js",
-  "./c2.js",
-  "./c3.js",
-  "./c4a.js",
-  "./c4b.js",
-  "./c4c.js",
-  "./c4d.js",
-  "./c5.js",
+  "./export-e2-c2.js",
+  "./export-e2-c3.js",
+  "./export-e2-c4a.js",
+  "./export-e2-c4b.js",
+  "./export-e2-c4c.js",
+  "./export-e2-c4d.js",
+  "./export-e2-c5.js",
   "./export-e2-c.js",
-  "./xlsx-export.js",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./xlsx-export.js"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
