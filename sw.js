@@ -1,6 +1,6 @@
-const CACHE_NAME = "otk-checklists-v6.7";
-const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./presets-b.js", "./presets-c.js", "./presets-d.js", "./patch-render.js", "./patch-bill.js", "./export-e2.js", "./export-e2-b.js", "./export-e2-c.js"];
-const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./presets-b.js"></script><script src="./presets-c.js"></script><script src="./presets-d.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script><script src="./export-e2.js"></script><script src="./export-e2-b.js"></script><script src="./export-e2-c.js"></script>';
+const CACHE_NAME = "otk-checklists-v6.8";
+const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./patch-render.js", "./patch-bill.js", "./export-e2.js", "./export-e2-b.js", "./export-e2-c.js"];
+const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script><script src="./export-e2.js"></script><script src="./export-e2-b.js"></script><script src="./export-e2-c.js"></script>';
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (c) { return c.addAll(ASSETS); }));
 });
