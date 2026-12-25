@@ -8,11 +8,21 @@ var TI='IF($H{r}="","",IF($H{r}=0,"Допуск","Не допуск"))';
 /* ---- вердикты (для результата раздела 3 и заключения) ---- */
 function tblB(kd){return kd<=30?2:kd<=120?2:kd<=400?3:kd<=1000?4:kd<=2000?6:kd<=4000?8:kd<=8000?10:kd<=12000?12:kd<=16000?14:16;}
 function calcSize(it){
-  var kd=+it.kd, fact=+it.fact;
-  if(it.kd==null||it.kd===""||it.fact==null||it.fact===""||!isNum(kd)||!isNum(fact)) return null;
-  if(String(it.tol)==="B"){ var d=fact-kd, ok=Math.abs(d)<=tblB(kd)+1e-9;
-    return {ok:ok, text:"откл. "+(d>0?"+":"")+(+d.toFixed(2))+" (доп. ±"+tblB(kd)+")"}; }
-  return {ok:fact<=kd+1e-9, text:"откл. "+(+fact.toFixed(2))+" ≤ доп. "+kd};
+  var kd=(it.kd==null||it.kd==="")?null:+it.kd, fact=(it.fact==null||it.fact==="")?null:+it.fact;
+  var E=(it.ktol==null||it.ktol==="")?null:+it.ktol, F=(it.ktolh==null||it.ktolh==="")?null:+it.ktolh;
+  if(fact==null||!isNum(fact)) return null;
+  if(kd!=null&&!isNum(kd)) return null;
+  if(String(it.tol)==="B"){
+    if(kd==null) return null;
+    if(E==null&&F==null){E=-tblB(kd);F=tblB(kd);}
+    var dB=fact-kd, okB=Math.abs(dB)<=tblB(kd)+1e-9;
+    return {ok:okB, text:"откл. "+(dB>0?"+":"")+(+dB.toFixed(2))+" (доп. ±"+tblB(kd)+")"};
+  }
+  var base=(kd==null)?fact:fact-kd, dev=0, any=false;
+  if(F!=null&&isNum(F)){any=true;dev+=Math.max(base-F,0);}
+  if(E!=null&&isNum(E)){any=true;dev+=Math.min(base-E,0);}
+  if(!any) return null;
+  return {ok:Math.abs(dev)<=1e-9, text:"откл. "+(+dev.toFixed(2))};
 }
 function st1Res(g){var b=0,o=0,n=0;g.forEach(function(it){if(it.status==="Не ок")b++;else if(it.status==="ОК")o++;else if(it.status==="н/д")n++;});
   return b?"Не годно":(o?"Годно":(n?"Н/П":""));}
@@ -48,4 +58,3 @@ var CF=cfUnit("G19:G30",[["Годно",0,2],["Не годно",1,3],["Годно
  +cfUnit("E53",[["Принято",0,17],["Принято с замечаниями (НГТД)",2,18],["Не принято",1,19]])
  +cfUnit("E57",[["Годно",0,20],["Не годно",1,21],["Годно после устранения замечаний",2,22]])
  +cfUnit("E61",[["Годен",0,23],["Не годен",1,24],["Годен после устранения замечаний",2,25]]);
-
