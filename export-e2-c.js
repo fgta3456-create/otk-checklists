@@ -7,7 +7,7 @@ function ENC(s){return new TextEncoder().encode(s);}
 var OTK=(typeof globalThis!=="undefined")?globalThis.OTK_XLSX:null;
 var COLL=["A","B","C","D","E","F","G","H","I","J"]; /* v8.1: восстановлено — потеряно при перезаписи v7.0 (было только в песочнице, в репо не пушнулось) */
 
-/* формулы юзерской формы (строки 51–56 листа 1) */
+/* формулы юзерской формы (строки 41–54 листа 1) */
 function e2TB(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",-(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,IF($D'+r+'<=20000,16,"")))))))))))))';}
 function e2TT(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,IF($D'+r+'<=20000,16,"")))))))))))))';}
 function e2TH(r){return 'IFERROR(IF(OR($G'+r+'="",$D'+r+'=""),"",MAX($G'+r+'-$D'+r+'-IF(ISNUMBER($F'+r+'),$F'+r+',0),0)+MIN($G'+r+'-$D'+r+'-IF(ISNUMBER($E'+r+'),$E'+r+',0),0)),"")';}
@@ -30,9 +30,11 @@ function buildSheet1(list,photos){
   g1.slice(0,12).forEach(function(it,i){var st=it.status;
     P["§R1"+(i+1)]=st==="ОК"?"Годно":st==="Не ок"?"Не годно":st==="н/д"?"Н/П":"";
     P["§N1"+(i+1)]=String(it.note||"");});
-  g2.slice(0,10).forEach(function(it,i){var st=it.status;
-    P["§R2"+(i+1)]=st==="ОК"?"Да":st==="Не ок"?"Нет":st==="н/д"?"Н/П":"";
-    P["§N2"+(i+1)]=String(it.note||"");});
+  var SLOT2={1:1,2:2,3:3,6:4,7:5};
+  g2.forEach(function(it){var st=it.status;
+    var k=(String(it.name||"").match(/^2\.(\d+)/)||[])[1];if(!k||!SLOT2[k])return;
+    P["§R2"+SLOT2[k]]=st==="ОК"?"Да":st==="Не ок"?"Нет":st==="н/д"?"Н/П":"";
+    P["§N2"+SLOT2[k]]=String(it.note||"");});
   var used3=[false,false,false,false,false,false,false,false,false,false,false,false,false,false];
   function slot3(it){
     var nm=String(it.name||""),lo=1,hi=4;
@@ -102,9 +104,9 @@ function buildSheet1(list,photos){
     for(var ci=0;ci<10;ci++){
       var s=parseInt(sm[ci],10);if(s<0)s=0;
       var ref=COLL[ci]+r,v=vm[ref];
-      if(r===20&&ci===4)v={f:"E80"};
-      if(r>=51&&r<=64){
-        var auto3=(r<=54)||(r>=59&&r<=62);
+      if(r===15&&ci===4)v={f:"E70"};
+      if(r>=41&&r<=54){
+        var auto3=(r<=44)||(r>=49&&r<=52);
         if(ci===4&&auto3)v={f:e2TB(r)};
         else if(ci===5&&auto3)v={f:e2TT(r)};
         else if(ci===7)v={f:e2TH(r)};
@@ -114,7 +116,7 @@ function buildSheet1(list,photos){
     }
     R.push('<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cs.join("")+'</row>');
   });
-  var rowIdx=85,photosOut=[];
+  var rowIdx=75,photosOut=[];
   function rowAll(rr,ht,sv,v0){
     var cs=[];var arr=sv.split(",");
     for(var i=0;i<10;i++)cs.push(cxml(COLL[i]+rr,parseInt(arr[i],10),i===0?v0:null));
