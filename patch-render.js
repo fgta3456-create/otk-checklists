@@ -105,7 +105,7 @@ var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комп�
 
 function pushPreset(k){
   (PRESETS[k]||[]).forEach(function(p){
-    if(p[0]==">"){ CUR.items.push({section:true, name:p[1]}); return; }
+    if(p[0]=="> "){ CUR.items.push({section:true, name:p[1]}); return; }
     CUR.items.push({name:p[0], check:p[1], status:"", note:"", photos:[]});
   });
   var sec = SECTIONS[k]||[], tole = TOLE[k]||{};
@@ -206,8 +206,9 @@ window.pushPreset = pushPreset;
 window.setVkFlag = setVkFlag;
 window.renderItems = renderItems;
 window.setMeasure = setMeasure;
-/* v7.0: плашка результата наверху экрана (дублирует итог, как в печатной форме)
-   + блок «производитель работ / сварщик / удостоверение» в шапке чек-листа */
+/* v7.1: плашка результата — в конце блока «0. Общие сведения» (автоматически = итог);
+   блок «производитель работ / сварщик / удостоверение» в шапке;
+   категории для реестра — выбор из списка под карточкой «Итог» */
 (function(){
   function ensureFields(){
     var insp = document.getElementById("fInspector");
@@ -224,12 +225,47 @@ window.setMeasure = setMeasure;
   }
   function ensureBadge(){
     if(document.getElementById("resBadge")) return;
-    Array.prototype.forEach.call(document.querySelectorAll("h2"), function(h){
-      if(String(h.textContent||"").indexOf("Шапка чек-листа")===0){
-        var d=document.createElement("div");
-        d.id="resBadge"; d.className="resbadge na"; d.textContent="Результат: —";
-        h.insertAdjacentElement("afterend", d);
-      }
+    var d=document.createElement("div");
+    d.id="resBadge"; d.className="resbadge na"; d.textContent="Результат: —";
+    var wc=document.getElementById("fWelderCert");
+    var anchor=(wc&&wc.parentNode)?wc.parentNode:null;
+    if(!anchor){
+      Array.prototype.forEach.call(document.querySelectorAll("h2"), function(h){
+        if(String(h.textContent||"").indexOf("Шапка чек-листа")===0) anchor=h.parentNode;
+      });
+    }
+    if(anchor) anchor.insertAdjacentElement("afterend", d);
+  }
+  var CATS=["Геометрия","Сварка и зачистка","Комплектность","Документация","Маркировка","Повреждения","Прочее"];
+  function ensureCats(){
+    if(document.getElementById("catBox")) return;
+    var h=null;
+    Array.prototype.forEach.call(document.querySelectorAll("h2"), function(x){
+      if(String(x.textContent||"").trim()==="Итог") h=x;
+    });
+    if(!h) return;
+    var box=document.createElement("div"); box.id="catBox";
+    box.innerHTML='<div style="font-weight:600;margin:8px 0 4px;font-size:14px;">Категории (для реестра)</div>';
+    CATS.forEach(function(c,i){
+      var row=document.createElement("div");
+      row.style.cssText="display:flex;align-items:center;gap:8px;margin:4px 0;";
+      var lb=document.createElement("label"); lb.style.cssText="flex:1;margin:0;font-size:13px;color:inherit;"; lb.textContent=c;
+      var sel=document.createElement("select"); sel.id="fCat"+i; sel.setAttribute("data-cat",c);
+      sel.style.cssText="width:55%;";
+      sel.innerHTML='<option value="">—</option><option>Замечания есть</option><option>Замечания устранены</option>';
+      sel.addEventListener("change", function(){
+        if(!window.CUR) return;
+        var m=(window.CUR.meta=window.CUR.meta||{}); var cats=m.cats=m.cats||{};
+        CATS.forEach(function(cc,ii){var el=document.getElementById("fCat"+ii); if(el)cats[cc]=el.value;});
+      });
+      row.appendChild(lb); row.appendChild(sel); box.appendChild(row);
+    });
+    h.parentNode.insertAdjacentElement("afterend", box);
+  }
+  function syncCats(){
+    var m=(window.CUR&&window.CUR.meta)||{}; var cats=m.cats||{};
+    CATS.forEach(function(c,i){
+      var el=document.getElementById("fCat"+i); if(el) el.value=cats[c]||"";
     });
   }
   function syncFields(){
@@ -257,12 +293,16 @@ window.setMeasure = setMeasure;
         if(el) window.CUR.meta[keys[id]] = el.value.trim();
       }
     }
+    if(window.CUR){
+      var m=(window.CUR.meta=window.CUR.meta||{}); var cats=m.cats=m.cats||{};
+      CATS.forEach(function(c,i){var el=document.getElementById("fCat"+i); if(el)cats[c]=el.value;});
+    }
     if(sf) sf.apply(this,arguments);
   };
   var rf=window.renderForm;
-  window.renderForm=function(){ rf.apply(this,arguments); ensureBadge(); syncFields(); updResBadge(); };
+  window.renderForm=function(){ rf.apply(this,arguments); ensureBadge(); syncFields(); ensureCats(); syncCats(); updResBadge(); };
   ensureFields(); ensureBadge();
-  if(window.CUR) syncFields();
+  if(window.CUR){ syncFields(); ensureCats(); syncCats(); }
   updResBadge();
 })();
 /* v6.3: синхронизировать карточку «Счёт» при каждом открытии/перерисовке шапки
