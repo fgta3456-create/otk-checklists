@@ -5,12 +5,12 @@
 "use strict";
 var css = document.createElement("style");
 css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;padding:8px 10px;border-radius:6px;margin:12px 0 6px;font-size:13px;}"
-  + ".meas{display:flex;gap:6px;margin-top:6px;align-items:flex-end;}"
-  + ".meas label{flex:1;font-size:10px;color:#555;display:block;}"
+  + ".meas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:flex-end;}"
+  + ".meas label{flex:1 1 110px;font-size:12px;color:#333;font-weight:600;display:block;}"
   + ".meas label input{width:100%;margin-top:2px;}"
-  + ".verdict{font-weight:700;font-size:12px;padding:8px 4px;border-radius:6px;text-align:center;flex:1.2;}"
+  + ".verdict{font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;text-align:center;flex:1 1 100%;overflow-wrap:anywhere;line-height:1.35;}"
   + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}"
-  + ".measgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;align-items:start;}.measgrid label{font-size:11px;color:#555;display:block;}.measgrid input{width:100%;margin-top:2px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
+  + ".measgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;align-items:start;}.measgrid label{font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}.measgrid input{width:100%;margin-top:0;min-height:34px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
 document.head.appendChild(css);
 /* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
 (function(){
@@ -163,8 +163,8 @@ function renderItems(){
         html += '<div class="measgrid">'
           + '<label>Номинал (мм)<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
           + '<label>Факт (мм)<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>';
-        if(!isB) html += '<label>Ниж. допуск<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
-          + '<label>Верх. допуск<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
+        if(!isB) html += '<label>Нижний допуск (мм)<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
+          + '<label>Верхний допуск (мм)<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
         html += '</div><div class="meashint">'+hint+'</div><div id="meas'+i+'">'+sizeVerdictHTML(it)+'</div></div>';
       } else {
         var lblN = (isE2p && String(it.tol)==="B") ? "Номинал (мм)"
@@ -172,7 +172,7 @@ function renderItems(){
                  : "Норма (КД)";
         html += '<div class="meas">'
           + '<label>'+lblN+'<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
-          + '<label>Факт<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>'
+          + '<label>Факт (мм)<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>'
           + '<div id="meas'+i+'">'+verdictHTML(it)+'</div></div>';
       }
     }
