@@ -1,5 +1,6 @@
 /* patch-bill.js — v6: подгрузка счёта (PDF или текст) → позиции → автозаполнение шапки и перечня
-   Подключается ПОСЛЕ patch-render.js. Тестируемая логика — parseBill/extractPositions. */
+   Подключается ПОСЛЕ patch-render.js. Тестируемая логика — parseBill/extractPositions.
+   v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST). */
 (function(){
 "use strict";
 var BILLSRC = null;
@@ -86,7 +87,7 @@ window.OTK_BILL_PARSE = parseBill;
 
 if(typeof document === "undefined") return; /* дальше — только браузер */
 
-/* ===== UI: карточка «Счёт» в форме ===== */
+/* ===== UI: карточка «Счёт» в форме — только для ВК-пресетов ===== */
 var css = document.createElement("style");
 css.textContent = ".billres{border:1px solid #C8D2E8;border-radius:6px;padding:8px;background:#F6F8FC;font-size:12px;}"
   + ".billres label{display:block;margin:3px 0;}"
@@ -103,6 +104,11 @@ if(firstCard){
     + '<div id="billResult" style="margin-top:8px;"></div></div>';
   firstCard.insertAdjacentElement("afterend", wrap.firstChild);
 }
+window.OTK_BILL_SYNC = function(){
+  var el = document.getElementById("billCard");
+  if(el) el.style.display = (window.OTK_IS_VK_LIST ? "" : "none");
+};
+window.OTK_BILL_SYNC();
 var fileEl = document.getElementById("billFile");
 var pasteEl = document.getElementById("billPaste");
 var textEl = document.getElementById("billText");
