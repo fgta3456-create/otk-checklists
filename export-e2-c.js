@@ -8,8 +8,8 @@ var OTK=(typeof globalThis!=="undefined")?globalThis.OTK_XLSX:null;
 var COLL=["A","B","C","D","E","F","G","H","I","J"]; /* v8.1: восстановлено — потеряно при перезаписи v7.0 (было только в песочнице, в репо не пушнулось) */
 
 /* формулы юзерской формы (строки 51–56 листа 1) */
-function e2TB(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",-(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,16))))))))))))';}
-function e2TT(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,16))))))))))))';}
+function e2TB(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",-(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,IF($D'+r+'<=20000,16,"")))))))))))))';}
+function e2TT(r){return 'IF($D'+r+'="","",IF(NOT(ISNUMBER($D'+r+')),"",(IF($D'+r+'<=30,2,IF($D'+r+'<=120,2,IF($D'+r+'<=400,3,IF($D'+r+'<=1000,4,IF($D'+r+'<=2000,6,IF($D'+r+'<=4000,8,IF($D'+r+'<=8000,10,IF($D'+r+'<=12000,12,IF($D'+r+'<=16000,14,IF($D'+r+'<=20000,16,"")))))))))))))';}
 function e2TH(r){return 'IFERROR(IF(OR($G'+r+'="",$D'+r+'=""),"",MAX($G'+r+'-$D'+r+'-IF(ISNUMBER($F'+r+'),$F'+r+',0),0)+MIN($G'+r+'-$D'+r+'-IF(ISNUMBER($E'+r+'),$E'+r+',0),0)),"")';}
 function e2TI(r){return 'IF($H'+r+'="","",IF($H'+r+'=0,"Допуск","Не допуск"))';}
 
@@ -33,13 +33,25 @@ function buildSheet1(list,photos){
   g2.slice(0,10).forEach(function(it,i){var st=it.status;
     P["§R2"+(i+1)]=st==="ОК"?"Да":st==="Не ок"?"Нет":st==="н/д"?"Н/П":"";
     P["§N2"+(i+1)]=String(it.note||"");});
-  g3.slice(0,6).forEach(function(it,i){
-    P["§KD"+(i+1)]=isNum(it.kd)?it.kd:"";
-    P["§FT"+(i+1)]=isNum(it.fact)?it.fact:"";
-    P["§N3"+(i+1)]=String(it.note||"");});
-  var it5=g3[4],it6=g3[5];
-  P["§LT5"]=isNum(it5&&it5.ktol)?it5.ktol:"";P["§UT5"]=isNum(it5&&it5.ktolh)?it5.ktolh:"";
-  P["§LT6"]=isNum(it6&&it6.ktol)?it6.ktol:"";P["§UT6"]=isNum(it6&&it6.ktolh)?it6.ktolh:"";
+  var used3=[false,false,false,false,false,false,false,false,false,false,false,false,false,false];
+  function slot3(it){
+    var nm=String(it.name||""),lo=1,hi=4;
+    if(/Прямолин/.test(nm)){lo=13;hi=13;}
+    else if(/Плоскост/.test(nm)){lo=14;hi=14;}
+    else if(/Углов/.test(nm)){lo=5;hi=8;}
+    else if(/Межос/.test(nm)){lo=9;hi=12;}
+    for(var s3=lo;s3<=hi;s3++)if(!used3[s3-1]){used3[s3-1]=true;return s3;}
+    return null;
+  }
+  g3.forEach(function(it){
+    var s3=slot3(it);if(!s3)return;
+    P["§KD"+s3]=isNum(it.kd)?it.kd:"";
+    P["§FT"+s3]=isNum(it.fact)?it.fact:"";
+    P["§N3"+s3]=String(it.note||"");
+    if(String(it.tol)!=="B"){
+      P["§LT"+s3]=isNum(it.ktol)?it.ktol:"";
+      P["§UT"+s3]=isNum(it.ktolh)?it.ktolh:"";
+    }});
   function itemCat(n){
     n=String(n||"");
     if(/^1\.12/.test(n)) return "Геометрия";
@@ -90,10 +102,11 @@ function buildSheet1(list,photos){
     for(var ci=0;ci<10;ci++){
       var s=parseInt(sm[ci],10);if(s<0)s=0;
       var ref=COLL[ci]+r,v=vm[ref];
-      if(r===20&&ci===4)v={f:"E72"};
-      if(r>=51&&r<=56){
-        if(ci===4&&r<=54)v={f:e2TB(r)};
-        else if(ci===5&&r<=54)v={f:e2TT(r)};
+      if(r===20&&ci===4)v={f:"E80"};
+      if(r>=51&&r<=64){
+        var auto3=(r<=54)||(r>=59&&r<=62);
+        if(ci===4&&auto3)v={f:e2TB(r)};
+        else if(ci===5&&auto3)v={f:e2TT(r)};
         else if(ci===7)v={f:e2TH(r)};
         else if(ci===8)v={f:e2TI(r)};
       }
@@ -101,7 +114,7 @@ function buildSheet1(list,photos){
     }
     R.push('<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cs.join("")+'</row>');
   });
-  var rowIdx=78,photosOut=[];
+  var rowIdx=85,photosOut=[];
   function rowAll(rr,ht,sv,v0){
     var cs=[];var arr=sv.split(",");
     for(var i=0;i<10;i++)cs.push(cxml(COLL[i]+rr,parseInt(arr[i],10),i===0?v0:null));
@@ -109,10 +122,10 @@ function buildSheet1(list,photos){
   }
   var photoMer=[];
   if(photos&&photos.length){
-    rowAll(++rowIdx,18,"16,16,16,16,16,16,16,16,16,16","6. Фотоматериалы (съёмка на приёмке)");
+    rowAll(++rowIdx,15,"16,16,16,16,16,16,16,16,16,16","6. Фотоматериалы (съёмка на приёмке)");
     photoMer.push("A"+rowIdx+":J"+rowIdx);
     photos.forEach(function(ph){
-      rowAll(++rowIdx,18,"24,24,24,24,24,24,24,24,24,24",String(ph.label||""));
+      rowAll(++rowIdx,15,"24,24,24,24,24,24,24,24,24,24",String(ph.label||""));
       photoMer.push("A"+rowIdx+":J"+rowIdx);
       rowAll(++rowIdx,ph.pxH,"23,23,23,23,23,23,23,23,23,23",null);
       photosOut.push({row:rowIdx,w:ph.w,h:ph.h,data:ph.data});
@@ -125,7 +138,7 @@ function buildSheet1(list,photos){
    +E2_HEAD
    +'<sheetData>'+R.join("")+'</sheetData>'
    +'<mergeCells count="'+ALL_MERGES.length+'">'+ALL_MERGES.map(function(x){return '<mergeCell ref="'+x+'"/>';}).join("")+'</mergeCells>'
-   +E2_CF+E2_DV+E2_TAIL
+   +E2_CF+E2_DV+E2_TAIL+E2_ROWBREAKS
    +((photosOut.length||hasLogo)?'<drawing r:id="rId1"/>':'')
    +'</worksheet>';
   return {xml:xml,photos:photosOut};
