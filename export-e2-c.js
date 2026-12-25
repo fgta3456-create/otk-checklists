@@ -23,6 +23,9 @@ function buildSheet1(list,photos){
   P["§PROJECT"]=String(m.project||"");
   P["§INSPECTOR"]=String(m.inspector||"А. Н. Щербаков — ВИК, уровень II, № 0068-0852");
   P["§DATE"]=ruDate(m.date);
+  P["§FOREMAN"]=String(m.foreman||"");
+  P["§WELDER"]=String(m.welder||"");
+  P["§WCERT"]=String(m.welderCert||"");
   g1.slice(0,12).forEach(function(it,i){var st=it.status;
     P["§R1"+(i+1)]=st==="ОК"?"Годно":st==="Не ок"?"Не годно":st==="н/д"?"Н/П":"";
     P["§N1"+(i+1)]=String(it.note||"");});
@@ -36,10 +39,29 @@ function buildSheet1(list,photos){
   var it5=g3[4],it6=g3[5];
   P["§LT5"]=isNum(it5&&it5.ktol)?it5.ktol:"";P["§UT5"]=isNum(it5&&it5.ktolh)?it5.ktolh:"";
   P["§LT6"]=isNum(it6&&it6.ktol)?it6.ktol:"";P["§UT6"]=isNum(it6&&it6.ktolh)?it6.ktolh:"";
-  var flaws=[];
-  g1.concat(g2).forEach(function(it){if(it.status==="Не ок"){var t=cutPrefix(it.name);if(it.note)t+=" — "+it.note;flaws.push(t);}});
-  g3.forEach(function(it){var v=calcSize(it);if(v&&!v.ok)flaws.push(cutPrefix(it.name)+": "+v.text);});
+  function itemCat(n){
+    n=String(n||"");
+    if(/^1\.12/.test(n)) return "Геометрия";
+    if(/^1\./.test(n)) return "Сварка и зачистка";
+    if(/^2\.(1|2|10)/.test(n)) return "Комплектность";
+    if(/^2\.(3|4|5)/.test(n)) return "Маркировка";
+    if(/^2\.6/.test(n)) return "Прочее";
+    if(/^2\.7/.test(n)) return "Повреждения";
+    if(/^2\.8/.test(n)) return "Вид и упаковка";
+    if(/^2\.9/.test(n)) return "Документация";
+    if(/^3\./.test(n)) return "Геометрия";
+    return "Прочее";
+  }
+  var flaws=[], catCount={};
+  function addFlaw(it, extra){
+    var t=cutPrefix(it.name); if(it.note)t+=" — "+it.note; if(extra)t+=": "+extra;
+    flaws.push(t);
+    var c=itemCat(it.name); catCount[c]=(catCount[c]||0)+1;
+  }
+  g1.concat(g2).forEach(function(it){if(it.status==="Не ок")addFlaw(it,null);});
+  g3.forEach(function(it){var v=calcSize(it);if(v&&!v.ok)addFlaw(it,v.text);});
   P["§FLAWS"]=flaws.map(function(t,i){return (i+1)+". "+t;}).join("\n");
+  P["§CATS"]=Object.keys(catCount).map(function(c){return c+" — "+catCount[c];}).join("; ")||"—";
   P["§RES1"]=st1Res(g1);P["§RES2"]=st2Res(g2);P["§RES3"]=st3Res(g3);P["§ITOG"]=mapResult(list.result);
   function stx(v){ /* маркер или текст -> {n} | {t} | null */
     if(v==null)return null;
@@ -65,9 +87,9 @@ function buildSheet1(list,photos){
     for(var ci=0;ci<10;ci++){
       var s=parseInt(sm[ci],10);if(s<0)s=0;
       var ref=COLL[ci]+r,v=vm[ref];
-      if(r>=47&&r<=52){
-        if(ci===4&&r<=50)v={f:e2TB(r)};
-        else if(ci===5&&r<=50)v={f:e2TT(r)};
+      if(r>=51&&r<=56){
+        if(ci===4&&r<=54)v={f:e2TB(r)};
+        else if(ci===5&&r<=54)v={f:e2TT(r)};
         else if(ci===7)v={f:e2TH(r)};
         else if(ci===8)v={f:e2TI(r)};
       }
@@ -75,7 +97,7 @@ function buildSheet1(list,photos){
     }
     R.push('<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cs.join("")+'</row>');
   });
-  var rowIdx=67,photosOut=[];
+  var rowIdx=71,photosOut=[];
   function rowAll(rr,ht,sv,v0){
     var cs=[];var arr=sv.split(",");
     for(var i=0;i<10;i++)cs.push(cxml(COLL[i]+rr,parseInt(arr[i],10),i===0?v0:null));
