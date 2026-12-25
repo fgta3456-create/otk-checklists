@@ -105,7 +105,7 @@ var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комп�
 
 function pushPreset(k){
   (PRESETS[k]||[]).forEach(function(p){
-    if(p[0]=="> "){ CUR.items.push({section:true, name:p[1]}); return; }
+    if(p[0]==">"){ CUR.items.push({section:true, name:p[1]}); return; }
     CUR.items.push({name:p[0], check:p[1], status:"", note:"", photos:[]});
   });
   var sec = SECTIONS[k]||[], tole = TOLE[k]||{};
