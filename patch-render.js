@@ -206,8 +206,40 @@ window.pushPreset = pushPreset;
 window.setVkFlag = setVkFlag;
 window.renderItems = renderItems;
 window.setMeasure = setMeasure;
-/* v7: плашка результата наверху экрана (дублирует итог, как в печатной форме) */
+/* v7.0: плашка результата наверху экрана (дублирует итог, как в печатной форме)
+   + блок «производитель работ / сварщик / удостоверение» в шапке чек-листа */
 (function(){
+  function ensureFields(){
+    var insp = document.getElementById("fInspector");
+    if(!insp || document.getElementById("fForeman")) return;
+    var pf = insp.parentNode;
+    function mk(lb, id, ph){
+      var l=document.createElement("label"); l.textContent=lb;
+      var i=document.createElement("input"); i.type="text"; i.id=id; i.placeholder=ph;
+      pf.appendChild(l); pf.appendChild(i);
+    }
+    mk("Производитель работ","fForeman","ФИО производителя работ");
+    mk("ФИО сварщика (этап № 1)","fWelder","ФИО сварщика");
+    mk("Удостоверение сварщика №","fWelderCert","№ удостоверения");
+  }
+  function ensureBadge(){
+    if(document.getElementById("resBadge")) return;
+    Array.prototype.forEach.call(document.querySelectorAll("h2"), function(h){
+      if(String(h.textContent||"").indexOf("Шапка чек-листа")===0){
+        var d=document.createElement("div");
+        d.id="resBadge"; d.className="resbadge na"; d.textContent="Результат: —";
+        h.insertAdjacentElement("afterend", d);
+      }
+    });
+  }
+  function syncFields(){
+    var m=(window.CUR&&window.CUR.meta)||{};
+    ["fForeman","fWelder","fWelderCert"].forEach(function(id, idx){
+      var el=document.getElementById(id); if(!el) return;
+      var key=["foreman","welder","welderCert"][idx];
+      if(document.activeElement!==el) el.value=m[key]||"";
+    });
+  }
   function updResBadge(){
     var b=document.getElementById("resBadge"); if(!b) return;
     var v=(window.CUR&&window.CUR.result)||"";
@@ -216,9 +248,22 @@ window.setMeasure = setMeasure;
   }
   var sr=window.setRes;
   window.setRes=function(){ if(sr) sr.apply(this,arguments); updResBadge(); };
+  var sf=window.saveList;
+  window.saveList=function(){
+    if(window.CUR){
+      var keys={fForeman:"foreman",fWelder:"welder",fWelderCert:"welderCert"};
+      for(var id in keys){
+        var el=document.getElementById(id);
+        if(el) window.CUR.meta[keys[id]] = el.value.trim();
+      }
+    }
+    if(sf) sf.apply(this,arguments);
+  };
   var rf=window.renderForm;
-  if(rf){ window.renderForm=function(){ rf.apply(this,arguments); updResBadge(); }; }
-  document.addEventListener("DOMContentLoaded", updResBadge);
+  window.renderForm=function(){ rf.apply(this,arguments); ensureBadge(); syncFields(); updResBadge(); };
+  ensureFields(); ensureBadge();
+  if(window.CUR) syncFields();
+  updResBadge();
 })();
 /* v6.3: синхронизировать карточку «Счёт» при каждом открытии/перерисовке шапки
    (открытие сохранённого ВК-чек-листа не проходит через newList) */
