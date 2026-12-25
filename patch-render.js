@@ -10,7 +10,7 @@ css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;paddin
   + ".meas label input{width:100%;margin-top:2px;}"
   + ".verdict{font-weight:700;font-size:12px;padding:8px 4px;border-radius:6px;text-align:center;flex:1.2;}"
   + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}"
-  + ".measgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;align-items:end;}.measgrid label{font-size:10px;color:#555;display:block;}.measgrid input{width:100%;margin-top:2px;}.meashint{font-size:10px;color:#777;margin-top:4px;}";
+  + ".measgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;align-items:start;}.measgrid label{font-size:11px;color:#555;display:block;}.measgrid input{width:100%;margin-top:2px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
 document.head.appendChild(css);
 /* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
 (function(){
@@ -105,7 +105,7 @@ var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комп�
 
 function pushPreset(k){
   (PRESETS[k]||[]).forEach(function(p){
-    if(p[0]==">"){ CUR.items.push({section:true, name:p[1]}); return; }
+    if(p[0]=="> "){ CUR.items.push({section:true, name:p[1]}); return; }
     CUR.items.push({name:p[0], check:p[1], status:"", note:"", photos:[]});
   });
   var sec = SECTIONS[k]||[], tole = TOLE[k]||{};
@@ -137,7 +137,7 @@ function newList(preset){
   CUR = {
     id: "cl_" + Date.now() + "_" + Math.floor(Math.random()*999),
     saved: 0,
-    meta: {num:"", date: d.toISOString().slice(0,10), project: PROJECTS[3], object:"", supplier:"", invoice:"", inspector:"А.Н. Щербаков — ВИК II, № 0068-0852"},
+    meta: {num:"", date: d.toISOString().slice(0,10), project: PROJECTS[3], object:"", supplier:"", invoice:"", inspector:"А.Н. Щербаков — ВИК II, № 0068-0852", foreman:"", welder:"", welderCert:""},
     items: [], result:"", note:""
   };
   if(preset){ pushPreset(preset); setVkFlag(preset); } else { setVkFlag(null); }
@@ -206,6 +206,20 @@ window.pushPreset = pushPreset;
 window.setVkFlag = setVkFlag;
 window.renderItems = renderItems;
 window.setMeasure = setMeasure;
+/* v7: плашка результата наверху экрана (дублирует итог, как в печатной форме) */
+(function(){
+  function updResBadge(){
+    var b=document.getElementById("resBadge"); if(!b) return;
+    var v=(window.CUR&&window.CUR.result)||"";
+    b.textContent="Результат: "+(v||"—");
+    b.className="resbadge "+(v==="Годно"?"ok":(v==="Не годно"?"ng":(v?"ok":"na")));
+  }
+  var sr=window.setRes;
+  window.setRes=function(){ if(sr) sr.apply(this,arguments); updResBadge(); };
+  var rf=window.renderForm;
+  if(rf){ window.renderForm=function(){ rf.apply(this,arguments); updResBadge(); }; }
+  document.addEventListener("DOMContentLoaded", updResBadge);
+})();
 /* v6.3: синхронизировать карточку «Счёт» при каждом открытии/перерисовке шапки
    (открытие сохранённого ВК-чек-листа не проходит через newList) */
 (function(){
