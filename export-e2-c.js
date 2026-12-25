@@ -107,20 +107,24 @@ function buildSheet1(list,photos){
     for(var i=0;i<10;i++)cs.push(cxml(COLL[i]+rr,parseInt(arr[i],10),i===0?v0:null));
     R.push('<row r="'+rr+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+cs.join("")+'</row>');
   }
+  var photoMer=[];
   if(photos&&photos.length){
     rowAll(++rowIdx,18,"16,16,16,16,16,16,16,16,16,16","6. Фотоматериалы (съёмка на приёмке)");
+    photoMer.push("A"+rowIdx+":J"+rowIdx);
     photos.forEach(function(ph){
       rowAll(++rowIdx,18,"24,24,24,24,24,24,24,24,24,24",String(ph.label||""));
+      photoMer.push("A"+rowIdx+":J"+rowIdx);
       rowAll(++rowIdx,ph.pxH,"23,23,23,23,23,23,23,23,23,23",null);
       photosOut.push({row:rowIdx,w:ph.w,h:ph.h,data:ph.data});
     });
   }
+  var ALL_MERGES=photoMer.length?E2_MERGES.concat(photoMer):E2_MERGES;
   var hasLogo=(typeof E2_LOGO!=="undefined"&&E2_LOGO);
   var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
    +E2_HEAD
    +'<sheetData>'+R.join("")+'</sheetData>'
-   +'<mergeCells count="'+E2_MERGES.length+'">'+E2_MERGES.map(function(x){return '<mergeCell ref="'+x+'"/>';}).join("")+'</mergeCells>'
+   +'<mergeCells count="'+ALL_MERGES.length+'">'+ALL_MERGES.map(function(x){return '<mergeCell ref="'+x+'"/>';}).join("")+'</mergeCells>'
    +E2_CF+E2_DV+E2_TAIL
    +((photosOut.length||hasLogo)?'<drawing r:id="rId1"/>':'')
    +'</worksheet>';
@@ -183,9 +187,11 @@ function buildXlsx(list,photos){
       drels+='<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/>';
       media.push({name:"xl/media/logo.png",data:b64bytes(E2_LOGO)});
     }
+    var COLW=[33,215,369,131,82,82,82,89,96,103],WTOTAL=0;COLW.forEach(function(x){WTOTAL+=x;});
+    function hAnchor(px){var off=Math.max(0,Math.round((WTOTAL-px)/2)),col=0;while(col<COLW.length-1&&off>=COLW[col]){off-=COLW[col];col++;}return{col:col,off:off*9525};}
     ph.forEach(function(p,i){
-      var rid=(hasLogo?2:1)+i;
-      draw+='<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>9525</xdr:colOff><xdr:row>'+(p.row-1)+'</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from>'
+      var ca=hAnchor(p.w),rid=(hasLogo?2:1)+i;
+      draw+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+ca.col+'</xdr:col><xdr:colOff>'+ca.off+'</xdr:colOff><xdr:row>'+(p.row-1)+'</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from>'
        +'<xdr:ext cx="'+(p.w*9525)+'" cy="'+(p.h*9525)+'"/>'
        +'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(rid+1)+'" name="Photo '+(i+1)+'" descr="Photo"/><xdr:cNvPicPr/></xdr:nvPicPr>'
        +'<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" cstate="print" r:embed="rId'+rid+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
@@ -228,7 +234,7 @@ function exportE2Report(){
       var js=OTK.jpegSize(p.bytes)||{w:4,h:3},maxW=300,maxH=225,w,h;
       if(js.w>=js.h){w=maxW;h=Math.round(maxW*js.h/js.w);}else{h=maxH;w=Math.round(maxH*js.w/js.h);}
       if(w<1)w=1;if(h<1)h=1;
-      return {label:p.label,w:w,h:h,pxH:h+6,data:p.bytes};
+      return {label:p.label,w:w,h:h,pxH:Math.round(h*0.75)+10,data:p.bytes};
     });
     var bytes;
     try{bytes=buildXlsx(CUR,photos);}catch(e){alert("Ошибка сборки XLSX (Этап № 2 МК): "+e.message);return;}
