@@ -1,5 +1,5 @@
 /* sw.js — офлайн-кэш приложения «Чек-листы ОТК» */
-const CACHE_NAME = "otk-checklists-v7.3";
+const CACHE_NAME = "otk-checklists-v7.4";
 const ASSETS = [
   "./",
   "./index.html",
