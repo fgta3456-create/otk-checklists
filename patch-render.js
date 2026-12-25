@@ -178,9 +178,9 @@ function renderItems(){
     }
     html += '<textarea placeholder="Замечание (если есть)" oninput="setIt('+i+',\'note\',this.value)">'+esc(it.note)+'</textarea>'
       + '<div class="statusrow">'
-      + '<button class="ok'+(cls=="ok"?" on":"")+"\" onclick=\"setStatus('+i+',\'ОК\')\">ОК</button>'
-      + '<button class="ng'+(cls=="ng"?" on":"")+"\" onclick=\"setStatus('+i+',\'Не ок\')\">Не ок</button>'
-      + '<button class="na'+(cls=="na"?" on":"")+"\" onclick=\"setStatus('+i+',\'н/д\')\">н/д</button>'
+      + '<button class="ok'+(cls=="ok"?" on":"")+'" onclick="setStatus('+i+',\'ОК\')">ОК</button>'
+      + '<button class="ng'+(cls=="ng"?" on":"")+'" onclick="setStatus('+i+',\'Не ок\')">Не ок</button>'
+      + '<button class="na'+(cls=="na"?" on":"")+'" onclick="setStatus('+i+',\'н/д\')">н/д</button>'
       + '</div><div class="photos" id="phs'+i+'"></div>'
       + '<label class="addphoto" style="margin-top:8px;">&#128247; Фото<br>с приёмки'
       + '<input type="file" accept="image/*" capture="environment" class="hide" onchange="addPhoto('+i+',this)"></label>'
