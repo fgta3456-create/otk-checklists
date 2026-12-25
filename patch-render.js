@@ -5,12 +5,12 @@
 "use strict";
 var css = document.createElement("style");
 css.textContent = ".secband{background:#263B75;color:#fff;font-weight:700;padding:8px 10px;border-radius:6px;margin:12px 0 6px;font-size:13px;}"
-  + ".meas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:flex-end;}"
-  + ".meas label{flex:1 1 110px;font-size:12px;color:#333;font-weight:600;display:block;}"
-  + ".meas label input{width:100%;margin-top:2px;}"
-  + ".verdict{font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;text-align:center;flex:1 1 100%;overflow-wrap:anywhere;line-height:1.35;}"
+  + ".meas{display:flex;gap:6px;margin-top:6px;align-items:flex-end;}"
+  + ".meas label{flex:1;font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}"
+  + ".meas label input{width:100%;box-sizing:border-box;margin-top:2px;min-height:34px;}"
+  + ".verdict{font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;text-align:center;flex:1 1 100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.35;}"
   + ".verdict.ok{background:#E6F6EC;color:#00B050;}.verdict.bad{background:#FDECEC;color:#FF0000;}.verdict.na{background:#F2F4FA;color:#555;}"
-  + ".measgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;align-items:start;}.measgrid label{font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}.measgrid input{width:100%;margin-top:0;min-height:34px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
+  + ".measgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px;align-items:start;}.measgrid label{font-size:12px;color:#333;font-weight:600;display:flex;flex-direction:column;gap:3px;white-space:normal;word-break:break-word;}.measgrid input{width:100%;box-sizing:border-box;margin-top:2px;min-height:34px;}.meashint{font-size:10px;color:#777;margin-top:4px;}.verdict{width:100%;box-sizing:border-box;}.resbadge{padding:8px 10px;border-radius:6px;font-weight:700;font-size:12px;margin:8px 0;}.resbadge.na{background:#F2F4FA;color:#555;}.resbadge.ok{background:#E6F6EC;color:#00B050;}.resbadge.ng{background:#FDECEC;color:#FF0000;}";
 document.head.appendChild(css);
 /* v6.2: подпись поля объекта — «Наименование», как в бумажных формах */
 (function(){
@@ -105,7 +105,7 @@ var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комп�
 
 function pushPreset(k){
   (PRESETS[k]||[]).forEach(function(p){
-    if(p[0]=="> "){ CUR.items.push({section:true, name:p[1]}); return; }
+    if(p[0]==">"||p[0]=="> "){ CUR.items.push({section:true, name:p[1]}); return; }
     CUR.items.push({name:p[0], check:p[1], status:"", note:"", photos:[]});
   });
   var sec = SECTIONS[k]||[], tole = TOLE[k]||{};
