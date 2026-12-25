@@ -1,6 +1,7 @@
 /* patch-bill.js — v6: подгрузка счёта (PDF или текст) → позиции → автозаполнение шапки и перечня
    Подключается ПОСЛЕ patch-render.js. Тестируемая логика — parseBill/extractPositions.
-   v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST). */
+   v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST).
+   v6.3: детект ВК для сохранённых чек-листов (CUR._vk + маркеры содержимого). */
 (function(){
 "use strict";
 var BILLSRC = null;
@@ -104,9 +105,21 @@ if(firstCard){
     + '<div id="billResult" style="margin-top:8px;"></div></div>';
   firstCard.insertAdjacentElement("afterend", wrap.firstChild);
 }
+function detectVkList(list){
+  if(!list || !list.items) return false;
+  for(var i=0;i<list.items.length;i++){
+    var n = list.items[i].name || "";
+    if(list.items[i].section && /^5\. Идентификация/.test(n)) return true;
+    if(/^Позиция \d+/.test(n)) return true;
+  }
+  return false;
+}
 window.OTK_BILL_SYNC = function(){
+  var isVK = !!window.OTK_IS_VK_LIST
+    || (window.CUR && window.CUR._vk === true)
+    || detectVkList(window.CUR);
   var el = document.getElementById("billCard");
-  if(el) el.style.display = (window.OTK_IS_VK_LIST ? "" : "none");
+  if(el) el.style.display = (isVK ? "" : "none");
 };
 window.OTK_BILL_SYNC();
 var fileEl = document.getElementById("billFile");
