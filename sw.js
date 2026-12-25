@@ -1,4 +1,4 @@
-const CACHE_NAME = "otk-checklists-v6.1";
+const CACHE_NAME = "otk-checklists-v6.2";
 const ASSETS = ["./", "./index.html", "./xlsx-export.js", "./presets-a.js", "./presets-b.js", "./presets-c.js", "./patch-render.js", "./patch-bill.js"];
 const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./presets-b.js"></script><script src="./presets-c.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script>';
 self.addEventListener("install", function (e) {
