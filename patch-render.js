@@ -49,7 +49,8 @@ function tblB(kd){
   if(kd<=8000) return 10;
   if(kd<=12000) return 12;
   if(kd<=16000) return 14;
-  return 16;
+  if(kd<=20000) return 16;
+  return null;
 }
 function calcVerdict(it){
   var kd = (it.kd==null||it.kd==="")?null:+it.kd;
@@ -59,6 +60,7 @@ function calcVerdict(it){
   if(t.op==="B"){
     if(kd==null) return { ok:null, text:"Задайте номинал" };
     var tolB = tblB(kd);
+    if(tolB==null) return { ok:null, text:"Свыше 20000 мм — класс B не нормирован" };
     var dB = fact - kd;
     var okB = Math.abs(dB) <= tolB + 1e-9;
     return { ok:okB, text:(okB?"в допуске":"вне допуска")+" · откл. "+fmtN(dB)+" (доп. ±"+tolB+")" };
@@ -88,7 +90,9 @@ function sizeVerdictHTML(it){
   if(fact==null) return '<div class="verdict na">Введите факт</div>';
   if(String(it.tol)==="B"){
     if(kd==null) return '<div class="verdict na">Введите номинал</div>';
-    var t=tblB(kd), d=fact-kd, ok=Math.abs(d)<=t+1e-9;
+    var t=tblB(kd);
+    if(t==null) return '<div class="verdict na">Свыше 20000 мм — класс B не нормирован</div>';
+    var d=fact-kd, ok=Math.abs(d)<=t+1e-9;
     return '<div class="verdict '+(ok?"ok":"bad")+'">'+(ok?"Допуск":"Не допуск")+" · откл. "+fmtN(d)+" (доп. ±"+t+")</div>";
   }
   if(F==null&&E==null) return '<div class="verdict na">Введите допуски</div>';
@@ -99,7 +103,7 @@ function sizeVerdictHTML(it){
   return '<div class="verdict '+(ok2?"ok":"bad")+'">'+(ok2?"Допуск":"Не допуск")+" · откл. "+fmtN(dev)+"</div>";
 }
 /* карты — только Этап № 2 МК (остальные пресеты удалены по запросу юзера 25.12.2026) */
-var TOLE_E2 = {"3.1 ":"B","3.2 ":"B","3.3 ":"B","3.4 ":"B","3.5 ":"","3.6 ":""};
+var TOLE_E2 = {"3.1 ":"B","3.2 ":"B","3.3 ":"B","3.4 ":"B","3.5 ":"","3.6 ":"","3.7 ":"","3.8 ":"","3.9 ":"B","3.10 ":"B","3.11 ":"B","3.12 ":"B","3.13 ":"","3.14 ":""};
 var SECTIONS = {"Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": []};
 var TOLE = {"Приёмка — Этап № 2 МК (зачистка, комплектация, размеры)": TOLE_E2};
 
@@ -168,13 +172,16 @@ function renderItems(){
       var isSize = isSize3;
       if(isSize){
         var isB = String(it.tol)==="B";
-        var hint = isB ? ("Допуск — класс B ИСО 13920-2017: "+(isNum(it.kd)?("±"+tblB(it.kd)+" мм"):"авто от номинала"))
-                       : "Класс E — допуски вписать по КД (нижний — отрицательный)";
+        var isAng = /Углов/.test(String(it.name||""));
+        var unit = isAng ? "(град.)" : "(мм)";
+        var hint = isB ? ("Допуск — класс B ИСО 13920-2017: "+(isNum(it.kd)?((tblB(it.kd)==null?"свыше 20000 мм — не нормирован":("±"+tblB(it.kd)+" мм"))):"авто от номинала"))
+                  : isAng ? "Допуск — класс B (табл. 2 ИСО 13920): короткая сторона ≤400 — ±45′; 400–1000 — ±30′; св. 1000 — ±20′. Впиши вручную в градусах (нижний — отрицательный, напр. -0.75)"
+                  : "Класс E — допуски вписать по КД (нижний — отрицательный)";
         html += '<div class="measgrid">'
-          + '<label>Номинал (мм)<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
-          + '<label>Факт (мм)<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>';
-        if(!isB) html += '<label>Нижний допуск (мм)<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
-          + '<label>Верхний допуск (мм)<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
+          + '<label>Номинал '+unit+'<input type="number" step="any" value="'+(it.kd==null?"":esc(it.kd))+'" oninput="setMeasure('+i+',\'kd\',this.value)"></label>'
+          + '<label>Факт '+unit+'<input type="number" step="any" value="'+(it.fact==null?"":esc(it.fact))+'" oninput="setMeasure('+i+',\'fact\',this.value)"></label>';
+        if(!isB) html += '<label>Нижний допуск '+unit+'<input type="number" step="any" value="'+(it.ktol==null?"":esc(it.ktol))+'" oninput="setMeasure('+i+',\'ktol\',this.value)"></label>'
+          + '<label>Верхний допуск '+unit+'<input type="number" step="any" value="'+(it.ktolh==null?"":esc(it.ktolh))+'" oninput="setMeasure('+i+',\'ktolh\',this.value)"></label>';
         html += '</div><div class="meashint">'+hint+'</div>';
       } else {
         var lblN = (isE2p && String(it.tol)==="B") ? "Номинал (мм)"
