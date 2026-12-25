@@ -1,7 +1,7 @@
 /* sw.js — офлайн-кэш приложения «Чек-листы ОТК»
-   v8.1: экспорт «Этап № 2 МК» — мержи шапки и фотоблока, высоты строк фото в пунктах, центрирование фото, печать landscape;
+   v8.2: фикс перекрывающихся мержей A8:J8/A9:J9/A10:J10 в export-e2-c4b (Excel ругался и «восстанавливал» файл);
    список кэша — только реально существующие файлы (фикс v7.6 сохранён) */
-const CACHE_NAME = "otk-checklists-v8.1";
+const CACHE_NAME = "otk-checklists-v8.2";
 const ASSETS = ["./", "./index.html", "./presets-a.js", "./patch-render.js", "./patch-bill.js", "./export-e2.js", "./export-e2-b.js", "./export-e2-c2.js", "./export-e2-c3.js", "./export-e2-c4a.js", "./export-e2-c4b.js", "./export-e2-c4c.js", "./export-e2-c4d.js", "./export-e2-c5.js", "./export-e2-c.js", "./xlsx-export.js"];
 const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script><script src="./export-e2.js"></script><script src="./export-e2-b.js"></script><script src="./export-e2-c2.js"></script><script src="./export-e2-c3.js"></script><script src="./export-e2-c4a.js"></script><script src="./export-e2-c4b.js"></script><script src="./export-e2-c4c.js"></script><script src="./export-e2-c4d.js"></script><script src="./export-e2-c5.js"></script><script src="./export-e2-c.js"></script>';
 self.addEventListener("install", function (e) {
