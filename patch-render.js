@@ -229,16 +229,30 @@ window.setMeasure = setMeasure;
 (function(){
   function ensureFields(){
     var insp = document.getElementById("fInspector");
-    if(!insp || document.getElementById("fForeman")) return;
+    if(!insp || document.getElementById("e2Fields")) return;
     var pf = insp.parentNode;
+    var box=document.createElement("div"); box.id="e2Fields";
     function mk(lb, id, ph){
       var l=document.createElement("label"); l.textContent=lb;
       var i=document.createElement("input"); i.type="text"; i.id=id; i.placeholder=ph;
-      pf.appendChild(l); pf.appendChild(i);
+      box.appendChild(l); box.appendChild(i);
     }
     mk("Производитель работ","fForeman","ФИО производителя работ");
     mk("ФИО сварщика (этап № 1)","fWelder","ФИО сварщика");
     mk("Удостоверение сварщика №","fWelderCert","№ удостоверения");
+    pf.appendChild(box);
+  }
+  /* v8.7: блок «производитель работ / сварщик / удостоверение» — только для Этапа № 2 МК
+     (юзер: «перекочевало из этапа № 2» — в остальных чек-листах не показывать) */
+  function isE2List(){
+    var c=window.CUR; if(!c) return false;
+    if(c._preset && /Этап № 2 МК/.test(c._preset)) return true;
+    var its=c.items||[];
+    for(var i=0;i<its.length;i++){
+      var n=String((its[i]&&its[i].name)||"");
+      if(/Контроль зачистки|Результат этапа № 1/.test(n)) return true;
+    }
+    return false;
   }
   function ensureBadge(){
     if(document.getElementById("resBadge")) return;
@@ -287,6 +301,8 @@ window.setMeasure = setMeasure;
   }
   function syncFields(){
     var m=(window.CUR&&window.CUR.meta)||{};
+    var e2box=document.getElementById("e2Fields");
+    if(e2box) e2box.style.display = isE2List() ? "" : "none";
     ["fForeman","fWelder","fWelderCert"].forEach(function(id, idx){
       var el=document.getElementById(id); if(!el) return;
       var key=["foreman","welder","welderCert"][idx];
