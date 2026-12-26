@@ -45,15 +45,22 @@ function vkIsList(){
   if(CUR._preset&&/^ВК\s—/.test(CUR._preset))return true;
   return CUR.items.some(function(it){return it.section&&/^2\. Сопроводительная документация/.test(it.name||"");});
 }
+function vkLogoBytes(){
+  var b64=globalThis.OTK_VK_LOGO_B64||"";
+  if(!b64)throw new Error("нет логотипа (export-vk-logo-a/b.js)");
+  var bin=atob(b64),u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return u;
+}
 function vkBuildXlsx(list,photos){
   if(!OTK||!OTK.zip)throw new Error("xlsx-export.js не загружен");
   var s1=vkBuildSheet1(list,photos),ph=s1.photos;
-  var hasDraw=ph.length>0;
+  var hasDraw=true;
   var CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
    +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
    +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
    +'<Default Extension="xml" ContentType="application/xml"/>'
-   +(ph.length?'<Default Extension="jpeg" ContentType="image/jpeg"/>':'')
+   +(ph.length?'<Default Extension="jpeg" ContentType="image/jpeg"/>':'')+'<Default Extension="png" ContentType="image/png"/>'
    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
    +'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
    +'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
@@ -85,6 +92,13 @@ function vkBuildXlsx(list,photos){
   ];
   if(hasDraw){
     var draw="",drels="";
+    var logoRid=ph.length+1;
+    draw+='<xdr:oneCellAnchor><xdr:from><xdr:col>2</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
+      +'<xdr:ext cx="3371850" cy="809625"/>'
+      +'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo Aquarhyme" descr="АкваРайм"/><xdr:cNvPicPr/></xdr:nvPicPr>'
+      +'<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" cstate="print" r:embed="rId'+logoRid+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
+      +'<xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+    drels+='<Relationship Id="rId'+logoRid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/>';
     ph.forEach(function(p,i){
       var rid=1+i;
       draw+='<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>'+(p.row-1)+'</xdr:row><xdr:rowOff>19050</xdr:rowOff></xdr:from>'
@@ -105,6 +119,7 @@ function vkBuildXlsx(list,photos){
     entries.push({name:"xl/drawings/_rels/drawing1.xml.rels",data:ENC(DRELS)});
     entries.push({name:"xl/drawings/drawing1.xml",data:ENC(DRAW)});
     ph.forEach(function(p,i){entries.push({name:"xl/media/media"+(i+1)+".jpeg",data:p.data});});
+    entries.push({name:"xl/media/logo.png",data:vkLogoBytes()});
   }
   return OTK.zip(entries);
 }
