@@ -2,7 +2,8 @@
    Подключается ПОСЛЕ patch-render.js. Тестируемая логика — parseBill/extractPositions.
    v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST).
    v6.3: детект ВК для сохранённых чек-листов (CUR._vk + маркеры содержимого).
-   v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК. */
+   v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК.
+   v6.6: поля ВК-шапки (№ заявки, Поставщик задачи, Дата поставки, Договор, Заказчик) — только в ВК. */
 (function(){
 "use strict";
 var BILLSRC = null;
@@ -110,7 +111,7 @@ function detectVkList(list){
   if(!list || !list.items) return false;
   for(var i=0;i<list.items.length;i++){
     var n = list.items[i].name || "";
-    if(list.items[i].section && /^5\. Идентификация/.test(n)) return true;
+    if(list.items[i].section && /^5\. (Идентификация|Геометрическ)/.test(n)) return true;
     if(/^Позиция \d+/.test(n)) return true;
   }
   return false;
@@ -122,7 +123,7 @@ window.OTK_BILL_SYNC = function(){
   var el = document.getElementById("billCard");
   if(el) el.style.display = (isVK ? "" : "none");
   /* v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК */
-  ["fSupplier", "fInvoice"].forEach(function(id){
+  ["fSupplier", "fInvoice", "fReqNo", "fZtask", "fDelDate", "fContract", "fCustomer"].forEach(function(id){
     var f = document.getElementById(id);
     if(!f) return;
     if(f.previousElementSibling && f.previousElementSibling.tagName === "LABEL")
