@@ -144,7 +144,7 @@ function renderItems(){
       + '</div><div class="photos" id="phs'+i+'"></div>'
       + '<label class="addphoto" style="margin-top:8px;">&#128247; Фото<br>с приёмки'
       + '<input type="file" accept="image/*" capture="environment" class="hide" onchange="addPhoto('+i+',this)"></label>'
-      + '</div>';
+      + '</div></div></div>';
   });
   box.innerHTML = html;
   CUR.items.forEach(function(it, i){ renderPhotos(i); });
