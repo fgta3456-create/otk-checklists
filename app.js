@@ -119,6 +119,10 @@ function renderForm(){
   document.getElementById("fObject").value = m.object||"";
   document.getElementById("fSupplier").value = m.supplier||"";
   document.getElementById("fInvoice").value = m.invoice||"";
+  ["fReqNo","fZtask","fContract","fCustomer"].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.value = m[id.slice(1).toLowerCase()]||"";
+  });
+  var dd = document.getElementById("fDelDate"); if(dd) dd.value = m.deldate||"";
   document.getElementById("fInspector").value = m.inspector||"";
   document.getElementById("fNote").value = CUR.note||"";
   setRes(CUR.result||"");
@@ -208,6 +212,10 @@ function saveList(announce){
   CUR.meta.object = document.getElementById("fObject").value.trim();
   CUR.meta.supplier = document.getElementById("fSupplier").value.trim();
   CUR.meta.invoice = document.getElementById("fInvoice").value.trim();
+  ["reqno","ztask","contract","customer"].forEach(function(f){
+    var el = document.getElementById("f"+f.charAt(0).toUpperCase()+f.slice(1)); if(el) CUR.meta[f] = el.value.trim();
+  });
+  var dde = document.getElementById("fDelDate"); if(dde) CUR.meta.deldate = dde.value;
   CUR.meta.inspector = document.getElementById("fInspector").value;
   CUR.note = document.getElementById("fNote").value;
   CUR.saved = Date.now();
