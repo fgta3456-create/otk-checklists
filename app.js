@@ -119,7 +119,7 @@ function renderForm(){
   document.getElementById("fObject").value = m.object||"";
   document.getElementById("fSupplier").value = m.supplier||"";
   document.getElementById("fInvoice").value = m.invoice||"";
-  ["fReqNo","fZtask","fContract","fCustomer"].forEach(function(id){
+  ["fReqNo","fZtask","fContract"].forEach(function(id){
     var el = document.getElementById(id); if(el) el.value = m[id.slice(1).toLowerCase()]||"";
   });
   var dd = document.getElementById("fDelDate"); if(dd) dd.value = m.deldate||"";
@@ -141,7 +141,7 @@ function renderItems(){
       + '<button class="ok'+(cls=="ok"?" on":"")+'" onclick="setStatus('+i+',\'ОК\')">ОК</button>'
       + '<button class="ng'+(cls=="ng"?" on":"")+'" onclick="setStatus('+i+',\'Не ок\')">Не ок</button>'
       + '<button class="na'+(cls=="na"?" on":"")+'" onclick="setStatus('+i+',\'н/д\')">н/д</button>'
-      + '</div><div class="photos" id="phs'+i+'"></div>'
+      + '</div></div><div class="photos" id="phs'+i+'"></div>'
       + '<label class="addphoto" style="margin-top:8px;">&#128247; Фото<br>с приёмки'
       + '<input type="file" accept="image/*" capture="environment" class="hide" onchange="addPhoto('+i+',this)"></label>'
       + '</div></div></div>';
@@ -212,7 +212,7 @@ function saveList(announce){
   CUR.meta.object = document.getElementById("fObject").value.trim();
   CUR.meta.supplier = document.getElementById("fSupplier").value.trim();
   CUR.meta.invoice = document.getElementById("fInvoice").value.trim();
-  ["reqno","ztask","contract","customer"].forEach(function(f){
+  ["reqno","ztask","contract"].forEach(function(f){
     var el = document.getElementById("f"+f.charAt(0).toUpperCase()+f.slice(1)); if(el) CUR.meta[f] = el.value.trim();
   });
   var dde = document.getElementById("fDelDate"); if(dde) CUR.meta.deldate = dde.value;
