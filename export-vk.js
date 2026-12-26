@@ -52,8 +52,7 @@ var VK_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 +'</styleSheet>';
 globalThis.OTK_VK_STYLES=VK_STYLES;
 
-function vkTitleNum(num){num=String(num||"").trim();if(!num)return "№ ____ /26";return /\/\d/.test(num)?("№ "+num):(№ "+num+" /26".slice(0));
-}
+function vkTitleNum(num){num=String(num||"").trim();if(!num)return "№ ____ /26";return /\/\d/.test(num)?("№ "+num):("№ "+num+" /26");}
 function vkRuDate(d){d=String(d||"");var m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(m[3]+"."+m[2]+"."+m[1]):d;}
 function vkMapResult(r){r=String(r||"");
   if(r==="Годно")return "Годно";if(r==="Не годно")return "Не годно";
