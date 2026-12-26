@@ -5,11 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="theme-color" content="#263B75">
 <title>Чек-листы ОТК — приёмка с фото</title>
-<link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Чек-листы ОТК — приёмка с фото&quot;,&quot;short_name&quot;:&quot;Чек-листы ОТК&quot;,&quot;lang&quot;:&quot;ru&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;orientation&quot;:&quot;any&quot;,&quot;background_color&quot;:&quot;#EDF1F8&quot;,&quot;theme_color&quot;:&quot;#263B75&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/png;base64,ICON_B64_1&quot;,&quot;sizes&quot;:&quot;192x192&quot;,&quot;type&quot;:&quot;image/png&quot;,&quot;purpose&quot;:&quot;any maskable&quot;}]}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="icon" type="image/png" href="data:image/png;base64,ICON_B64_2">
-<link rel="apple-touch-icon" href="data:image/png;base64,ICON_B64_3">
 
 <style>
+:root{
+  --navy:#263B75; --blue:#1F4E9C; --lt:#F2F4FA; --green:#00B050; --red:#E02020;
+  --yellow:#F7D12A; --grey:#C9D3EA; --txt:#1A2233;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; margin:0; background:#EDF1F8; color:var(--txt); font-size:16px;}
+header{background:var(--navy); color:#fff; padding:14px 16px 12px; position:sticky; top:0; z-index:10;}
+header h1{margin:0; font-size:1.15rem; font-weight:700;}
+header .sub{font-size:.8rem; color:var(--grey); margin-top:2px;}
+main{max-width:760px; margin:0 auto; padding:12px 12px 90px;}
+.card{background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(20,40,90,.12);}
+.card h2{margin:0 0 10px; font-size:1rem; color:var(--navy);}
+label{display:block; font-size:.82rem; color:#44506A; margin:8px 0 3px; font-weight:600;}
+input[type=text],input[type=date],select,textarea{width:100%; padding:10px 12px; font-size:1rem; border:1px solid #C6CFE0; border-radius:8px; background:#FAFBFE;}
+textarea{min-height:56px; resize:vertical;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:10px;
+  padding:12px 18px; font-size:1rem; font-weight:700; cursor:pointer; user-select:none;}
+.btn.primary{background:var(--navy); color:#fff;}
+.btn.green{background:var(--green); color:#fff;}
+.btn.ghost{background:#fff; color:var(--navy); border:2px solid var(--navy);}
+.btn.danger{background:#fff; color:var(--red); border:2px solid var(--red);}
+.btn.small{padding:8px 12px; font-size:.9rem;}
+.row{display:flex; gap:8px; flex-wrap:wrap;}
+.row .btn{flex:1; min-width:120px;}
+.item{border:1px solid #D8DEEE; border-radius:10px; padding:10px; margin:10px 0; background:#FBFCFF;}
+.item .head{display:flex; gap:8px; align-items:flex-start;}
+.item .head .idx{background:var(--navy); color:#fff; border-radius:8px; min-width:28px; height:28px;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; flex:none;}
+.statusrow{display:flex; gap:6px; margin-top:8px;}
+.statusrow button{flex:1; padding:10px 4px; border-radius:8px; border:2px solid #C6CFE0; background:#fff;
+  font-size:.95rem; font-weight:700; color:#44506A;}
+.statusrow button.ok.on{background:var(--green); border-color:var(--green); color:#fff;}
+.statusrow button.ng.on{background:var(--red); border-color:var(--red); color:#fff;}
+.statusrow button.na.on{background:#8A93A8; border-color:#8A93A8; color:#fff;}
+.photos{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+.photos .ph{position:relative; width:96px; height:96px; border-radius:8px; overflow:hidden; border:1px solid #C6CFE0;}
+.photos .ph img{width:100%; height:100%; object-fit:cover;}
+.photos .ph .del{position:absolute; top:2px; right:2px; background:rgba(224,32,32,.9); color:#fff; border:none;
+  border-radius:50%; width:22px; height:22px; font-size:.8rem; font-weight:700;}
+.addphoto{display:flex; align-items:center; justify-content:center; width:96px; height:96px; border-radius:8px;
+  border:2px dashed var(--blue); color:var(--blue); font-weight:700; font-size:.85rem; text-align:center; cursor:pointer;}
+.addphoto:active{background:#E8EEFB;}
+.fab{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:20;}
+.listrow{display:flex; align-items:center; gap:10px; padding:12px 10px; border-bottom:1px solid #E2E7F2; cursor:pointer;}
+.listrow .ltitle{flex:1; font-weight:700;}
+.listrow .lmeta{font-size:.78rem; color:#5A647A;}
+.badge{padding:4px 10px; border-radius:20px; font-size:.78rem; font-weight:700; color:#fff;}
+.badge.ok{background:var(--green);} .badge.ng{background:var(--red);} .badge.wip{background:#F0A400;} .badge.na{background:#8A93A8;}
+.empty{text-align:center; color:#7A84A0; padding:30px 10px; font-size:.95rem;}
+.field2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.back{background:none; border:none; color:#fff; font-size:1.6rem; font-weight:700; cursor:pointer; padding:0 8px 4px;}
+.hide{display:none !important;}
+.warnbar{background:#FFF6D6; border:1px solid #E7C93F; border-radius:10px; padding:10px; font-size:.85rem; margin-bottom:10px;}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <button class="back hide" id="btnBack" onclick="goList()">&#8592;</button>
+  <span id="hdrTitle"><h1>Чек-листы ОТК — приёмка с фото</h1><div class="sub">планшет · работает без интернета · фото хранятся на устройстве</div></span>
+</header>
+<main>
+  <!-- ===== ЭКРАН СПИСКА ===== -->
+  <div id="scrList">
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn primary" onclick="newList()">+ Новый чек-лист</button>
+    </div>
+    <div class="warnbar">Фото снимаются камерой планшета и сохраняются только на этом устройстве. Не удаляйте приложение-страницу из «Загрузок» — данные хранятся в браузере планшета и привязаны к файлу места хранения браузера, а не к самому файлу.</div>
+    <div class="card">
+      <h2>Мои чек-листы</h2>
+      <div id="listBox"><div class="empty">Пока пусто. Нажмите «Новый чек-лист».</div></div>
+    </div>
+    <div class="card">
+      <h2>Шаблоны (быстрый старт)</h2>
+      <div id="presetBox"></div>
+    </div>
+  </div>
+
+  <!-- ===== ЭКРАН ЧЕК-ЛИСТА ===== -->
+  <div id="scrForm" class="hide">
+    <div class="card">
+      <h2>Шапка чек-листа</h2>
+      <div class="field2">
+        <div><label>№ чек-листа</label><input type="text" id="fNum" placeholder="022/26"></div>
+        <div><label>Дата</label><input type="date" id="fDate"></div>
+        <div><label>Проект</label><select id="fProject"></select></div>
+        <div><label>Узел / объект</label><input type="text" id="fObject" placeholder="напр., рама 5817 D"></div>
+      </div>
+      <label>Поставщик</label><input type="text" id="fSupplier" placeholder="ООО «...», ИНН...">
+      <label>Основание (счёт / УПД / наряд)</label><input type="text" id="fInvoice" placeholder="№ ... от ...">
+      <label>№ заявки</label><input type="text" id="fReqNo" placeholder="напр., 156-ПЗ">
+      <label>Постановщик задачи</label><input type="text" id="fZtask" placeholder="кто выдал заявку">
+      <label>Дата поставки</label><input type="date" id="fDelDate">
+      <label>Договор</label><input type="text" id="fContract" placeholder="№ ... от ...">
+      <label>Проверяющий</label><input type="text" id="fInspector" value="А.Н. Щербаков — ВИК II, № 0068-0852">
+    </div>
+    <div class="card">
+      <h2>Пункты контроля</h2>
+      <div id="itemsBox"></div>
+      <div class="row">
+        <button class="btn ghost" onclick="addItem()">+ Пункт</button>
+        <button class="btn ghost" onclick="showPresets()">Шаблон пунктов</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Итог</h2>
+      <div class="statusrow" id="resRow">
+        <button class="ok" onclick="setRes('Годно')">Годно</button>
+        <button class="ng" onclick="setRes('Не годно')">Не годно</button>
+        <button class="na" onclick="setRes('Годно после устранения')">После устран.</button>
+      </div>
+      <label>Требование / замечание к поставщику</label>
+      <textarea id="fNote" placeholder="Что не соответствует и что требует поставщик..."></textarea>
+    </div>
+  </div>
+</main>
+<div class="fab hide" id="fab">
+  <button class="btn primary" onclick="saveList(true)">&#128190; Сохранить</button>
+  <button class="btn green" onclick="exportReport()">&#8599; Отчёт</button>
+</div>
+
+<script src="./app.js"></script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(function(e){ console.log("SW not registered:", e); });
+}
+</script>
+<script src="./xlsx-export.js"></script>
+</body>
+</html>
