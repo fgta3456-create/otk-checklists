@@ -52,7 +52,8 @@ var VK_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 +'</styleSheet>';
 globalThis.OTK_VK_STYLES=VK_STYLES;
 
-function vkTitleNum(num){num=String(num||"").trim();if(!num)return "№ ____ /26";return /\/\d/.test(num)?("№ "+num):("№ "+num+" /26");}
+function vkTitleNum(num){num=String(num||"").trim();if(!num)return "№ ____ /26";return /\/\d/.test(num)?("№ "+num):(№ "+num+" /26".slice(0));
+}
 function vkRuDate(d){d=String(d||"");var m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(m[3]+"."+m[2]+"."+m[1]):d;}
 function vkMapResult(r){r=String(r||"");
   if(r==="Годно")return "Годно";if(r==="Не годно")return "Не годно";
@@ -75,21 +76,22 @@ function vkBuildSheet1(list,photos){
   }
   function spanRow(xf,txt){r++;cells(r,{a:Array.from({length:11},function(_,i){return [i+1,xf,i===0?0:-1,txt];})});MER.push("A"+r+":K"+r);}
   function kvRow(label,val){r++;cells(r,{a:[[1,3,0,label],[2,3,-1,null],[3,4,0,val||""]].concat(Array.from({length:8},function(_,i){return [i+4,4,-1,null];}))});MER.push("A"+r+":B"+r);MER.push("C"+r+":K"+r);}
-  /* титул */
-  r=2;cells(2,{a:Array.from({length:11},function(_,i){return [i+1,1,i===0?0:-1,"ЧЕК-ЛИСТ ВХОДНОГО КОНТРОЛЯ "+vkTitleNum(m.num)+" — "+(OTK_VK_TITLES[list._preset]||"")];})});MER.push("A2:K2");
+  /* строка 1 — под лого (лейб АкваРайм, как в юзерской форме), титул, строка 3 — отбивка */
+  R.push('<row r="1" ht="83.25" customHeight="1">'+Array.from({length:11},function(_,i){return vkc(VK_COLS[i],1,0,-1);}).join("")+'</row>');
+  r=2;cells(2,{ht:24,a:Array.from({length:11},function(_,i){return [i+1,1,i===0?0:-1,"ЧЕК-ЛИСТ ВХОДНОГО КОНТРОЛЯ "+vkTitleNum(m.num)+" — "+(OTK_VK_TITLES[list._preset]||"")];})});MER.push("A2:K2");
+  R.push('<row r="3" ht="6" customHeight="1">'+Array.from({length:11},function(_,i){return vkc(VK_COLS[i],3,0,-1);}).join("")+'</row>');
   r=3;
   /* 1. Идентификация */
   spanRow(2,"1. Идентификация контроля");
   kvRow("Поставщик:",m.supplier);
   kvRow("Счёт № / УПД:",m.invoice);
   kvRow("№ заявки:",m.reqno);
-  kvRow("Поставщик задачи:",m.ztask);
+  kvRow("Постановщик задачи:",m.ztask);
   kvRow("Дата поставки:",m.deldate?vkRuDate(m.deldate):"");
   kvRow("Дата проверки:",vkRuDate(m.date));
   kvRow("Договор:",m.contract);
   kvRow("Проект:",m.project);
-  kvRow("Заказчик:",m.customer);
-  kvRow("Проверяющий:",m.inspector);
+    kvRow("Проверяющий:",m.inspector);
   /* пункты */
   var n=0;
   items.forEach(function(it){
@@ -144,7 +146,7 @@ function vkBuildSheet1(list,photos){
    +'<cols><col min="1" max="1" width="4.4" customWidth="1"/><col min="2" max="2" width="40" customWidth="1"/><col min="3" max="3" width="7.4" customWidth="1"/><col min="4" max="4" width="7" customWidth="1"/><col min="5" max="5" width="10.4" customWidth="1"/><col min="6" max="6" width="11.3" customWidth="1"/><col min="7" max="7" width="10.4" customWidth="1"/><col min="8" max="8" width="13" customWidth="1"/><col min="9" max="9" width="12.6" customWidth="1"/><col min="10" max="10" width="11" customWidth="1"/><col min="11" max="11" width="16" customWidth="1"/></cols>'
    +'<sheetData>'+R.join("")+'</sheetData>'
    +'<mergeCells count="'+MER.length+'">'+MER.map(function(x){return '<mergeCell ref="'+x+'"/>';}).join("")+"</mergeCells>"
-   +(photosOut.length?'<drawing r:id="rId1"/>':'')
+   +'<drawing r:id="rId1"/>'
    +'</worksheet>';
   return {xml:xml,photos:photosOut};
 }
