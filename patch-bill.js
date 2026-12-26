@@ -3,7 +3,8 @@
    v6.1: карточка «Счёт (основание)» видна ТОЛЬКО в чек-листах ВК (флаг OTK_IS_VK_LIST).
    v6.3: детект ВК для сохранённых чек-листов (CUR._vk + маркеры содержимого).
    v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК.
-   v6.6: поля ВК-шапки (№ заявки, Поставщик задачи, Дата поставки, Договор, Заказчик) — только в ВК. */
+   v6.6: поля ВК-шапки (№ заявки, Дата поставки, Договор) — только в ВК.
+   v8.7: «Поставщик задачи» → «Постановщик задачи»; «Заказчик» удалён (и из формы, и из экспорта ВК). */
 (function(){
 "use strict";
 var BILLSRC = null;
@@ -123,7 +124,7 @@ window.OTK_BILL_SYNC = function(){
   var el = document.getElementById("billCard");
   if(el) el.style.display = (isVK ? "" : "none");
   /* v6.4: «Поставщик» и «Основание (счёт / УПД / наряд)» в шапке — только в ВК */
-  ["fSupplier", "fInvoice", "fReqNo", "fZtask", "fDelDate", "fContract", "fCustomer"].forEach(function(id){
+  ["fSupplier", "fInvoice", "fReqNo", "fZtask", "fDelDate", "fContract"].forEach(function(id){
     var f = document.getElementById(id);
     if(!f) return;
     if(f.previousElementSibling && f.previousElementSibling.tagName === "LABEL")
