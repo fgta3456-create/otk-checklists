@@ -2,8 +2,9 @@
    v8.6: 4 пресета ВК (ЗРА, насосы, нерж. прокат, ПВХ) + поля шапки ВК + экспорт XLSX «Чек-лист ВК» по юзерским шаблонам
    v8.7: «Постановщик задачи» вместо «Поставщика задач», «Заказчик» удалён; лого АкваРайм в строке 1 XLSX ВК (export-vk-logo-a/b.js);
          блок «производитель работ / сварщик / удостоверение» — только в Этапе № 2 МК
+   v8.8: 5-й пресет ВК — Кабель (витая пара, КИС, комплектующие СКС) — по юзерской кабельной форме
    список кэша — только реально существующие файлы */
-const CACHE_NAME = "otk-checklists-v8.7";
+const CACHE_NAME = "otk-checklists-v8.8";
 const ASSETS = ["./", "./index.html", "./app.js", "./presets-a.js", "./patch-render.js", "./patch-bill.js", "./export-e2.js", "./export-e2-b.js", "./export-e2-c2.js", "./export-e2-c3.js", "./export-e2-c4a.js", "./export-e2-c4b.js", "./export-e2-c4c.js", "./export-e2-c4d.js", "./export-e2-c5.js", "./export-e2-c.js", "./xlsx-export.js", "./presets-vk.js", "./presets-vk-b.js", "./export-vk-logo-a.js", "./export-vk-logo-b.js", "./export-vk.js", "./export-vk-b.js"];
 const INJECT = '<script>PRESETS={};</script><script src="./presets-a.js"></script><script src="./patch-render.js"></script><script src="./patch-bill.js"></script><script src="./export-e2.js"></script><script src="./export-e2-b.js"></script><script src="./export-e2-c2.js"></script><script src="./export-e2-c3.js"></script><script src="./export-e2-c4a.js"></script><script src="./export-e2-c4b.js"></script><script src="./export-e2-c4c.js"></script><script src="./export-e2-c4d.js"></script><script src="./export-e2-c5.js"></script><script src="./export-e2-c.js"></script><script src="./presets-vk.js"></script><script src="./presets-vk-b.js"></script><script src="./export-vk-logo-a.js"></script><script src="./export-vk-logo-b.js"></script><script src="./export-vk.js"></script><script src="./export-vk-b.js"></script>';
 self.addEventListener("install", function (e) {
