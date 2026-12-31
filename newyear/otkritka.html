@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141a33">
+<title>С наступающим Новым годом!</title>
+<style>
+  html,body { margin:0; height:100%; }
+  body { background: radial-gradient(circle at 50% 26%, #223061 0%, #161d3a 55%, #0d1226 100%);
+         display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
+         font-family: Georgia, 'Times New Roman', serif;
+         -webkit-tap-highlight-color: transparent; user-select:none; }
+  .scene { width: min(92vw, 58vh); height: min(92vw, 58vh); perspective:1100px; cursor:pointer; margin-top: -2vh; }
+  .scene:active .card { filter: brightness(1.06); }
+  .card { position:relative; width:100%; height:100%; transform-style:preserve-3d;
+           transition: transform .85s cubic-bezier(.4,.2,.2,1); }
+  .scene.flipped .card { transform: rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+           border-radius:14px; overflow:hidden; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+  .face.front { background:#141a33; }
+  .face.front img { width:100%; height:100%; object-fit:cover; display:block; }
+  .face.back { transform: rotateY(180deg); background:
+      repeating-linear-gradient(0deg, rgba(74,63,46,.05) 0 2px, transparent 2px 4px), #F3E9D0;
+      color:#4A3F2E; padding:8%; box-sizing:border-box; text-align:center; }
+  .back-frame { position:absolute; inset:2.5%; border:2px solid #4A3F2E; border-radius:8px; }
+  .back-frame::after { content:''; position:absolute; inset:5px; border:1px solid #B08436; border-radius:5px; }
+  .back h1 { font-size: clamp(17px, 5.4vmin, 26px); color:#B2342C; margin:7% 0 3%;
+              letter-spacing:1.5px; }
+  .back .line { border-top:2px solid #B08436; width:56%; margin:8px auto 4px; position:relative; }
+  .back .line::after { content:'❄'; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+              background:#F3E9D0; padding:0 8px; color:#B08436; font-size:15px; }
+  .back .wish { font-size: clamp(13px, 3.9vmin, 18px); line-height:1.5; margin-top:5%; }
+  .back .wish b { color:#7A2B24; }
+  .back .wish .gap { display:block; height:.7em; }
+  .back .foot { position:absolute; bottom:4.5%; width:86%; left:7%; font-size: clamp(9px, 2.7vmin, 12px);
+                color:#4A3F2E; opacity:.8; border-top:1px dashed #4A3F2E; padding-top:7px; }
+  .hint { color:#C9D4EE; font-size:14px; letter-spacing:1px; opacity:.85; margin-top:3vh;
+           padding-bottom: env(safe-area-inset-bottom); }
+  .flakes i { position:absolute; top:-24px; background:#fff; border-radius:50%; opacity:.8;
+              animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(112vh); } }
+</style></head>
+<body>
+<div class="flakes" id="fz"></div>
+<div class="scene" id="sc">
+  <div class="card">
+    <div class="face front"><img alt="С наступающим Новым годом!" src="https://yaart-web-alice-images.s3.yandex.net/fc060e66051411f2b20aaab521f92fff:1"></div>
+    <div class="face back">
+      <div class="back-frame"></div>
+      <h1>С НОВЫМ ГОДОМ!</h1>
+      <div class="line"></div>
+      <div class="wish">
+        <b>Коллегам</b> — годных решений и закрытых реестров!<span class="gap"></span>
+        <b>Друзьям</b> — лёгких дорог и честных совпадений!<span class="gap"></span>
+        <b>Родным</b> — тепла в доме и здоровья на весь год!
+      </div>
+      <div class="foot">Цена 5 коп. · Типография № 1 · Владимир · 2027</div>
+    </div>
+  </div>
+</div>
+<div class="hint">нажми на открытку — она перевернётся</div>
+<script>
+  var sc = document.getElementById('sc');
+  sc.addEventListener('click', function() { sc.classList.toggle('flipped'); });
+  var fz = document.getElementById('fz');
+  for (var k = 0; k < 70; k++) {
+    var f = document.createElement('i');
+    var s = 2 + Math.random() * 3.5;
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.width = f.style.height = s + 'px';
+    f.style.animationDuration = (6 + Math.random() * 9) + 's';
+    f.style.animationDelay = -Math.random() * 12 + 's';
+    f.style.opacity = .3 + Math.random() * .55;
+    fz.appendChild(f);
+  }
+</script>
+</body></html>
